@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MatchLab — Analítica Cuantitativa y Táctica de Fútbol</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        canvas: '#F8FAFC',
+                        ink: '#0F172A',
+                        secondary: '#475569',
+                        line: '#E2E8F0',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tabular {
+            font-variant-numeric: tabular-nums;
+        }
+        .prob-bar {
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900 pb-16">
+
+    <!-- Contenedor de Notificaciones Toast (Sin alert/confirm nativos) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+    <!-- =================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN FLOTANTE BLANCA ESTILO SPLIT-PILL               -->
+    <!-- =================================================================== -->
+    <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3 pb-2 pointer-events-none">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+
+            <!-- Píldora Izquierda: Marca MatchLab -->
+            <button type="button" onclick="switchTab('matches')" class="pointer-events-auto flex items-center gap-2.5 bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-sm rounded-full pl-2.5 pr-4 py-1.5 hover:border-slate-300 transition-colors">
+                <div class="w-8 h-8 rounded-full bg-[#0F172A] flex items-center justify-center text-white shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="2"/>
+                        <line x1="12" y1="4" x2="12" y2="20"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span class="font-display font-extrabold tracking-tight text-[#0F172A] text-sm sm:text-base">MatchLab</span>
+                    <span class="hidden sm:inline font-mono text-[10px] font-semibold text-[#475569]">v2</span>
+                </div>
+            </button>
+
+            <!-- Píldora Central: Pestañas Principales -->
+            <nav class="pointer-events-auto order-3 md:order-2 w-full md:w-auto flex items-center justify-center bg-white/95 backdrop-blur-md border border-[#E2E8F0] shadow-sm rounded-full p-1 gap-1" aria-label="Navegación principal">
+                <button type="button" onclick="switchTab('matches')" id="nav-matches" class="flex-1 md:flex-none min-h-[40px] px-4 sm:px-5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-[#0F172A] text-white">
+                    Partidos
+                </button>
+                <button type="button" onclick="switchTab('analyzer')" id="nav-analyzer" class="flex-1 md:flex-none min-h-[40px] px-4 sm:px-5 rounded-full text-xs sm:text-sm font-semibold transition-all text-[#475569] hover:text-[#0F172A] hover:bg-slate-100">
+                    Analizador
+                </button>
+                <button type="button" onclick="switchTab('history')" id="nav-history" class="flex-1 md:flex-none min-h-[40px] px-4 sm:px-5 rounded-full text-xs sm:text-sm font-semibold transition-all text-[#475569] hover:text-[#0F172A] hover:bg-slate-100 flex items-center justify-center gap-1.5">
+                    <span>Historial</span>
+                    <span id="navHistoryCount" class="font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-[#475569]">0</span>
+                </button>
+            </nav>
+
+            <!-- Píldora Derecha: Estado de Conexión Segura -->
+            <button type="button" onclick="openConnectionModal()" id="btnConnectionPill" class="pointer-events-auto order-2 md:order-3 min-h-[42px] flex items-center gap-2 bg-white/95 backdrop-blur-md border border-[#E2E8F0] hover:border-slate-300 shadow-sm rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] transition-all">
+                <span id="connStatusDot" class="w-2.5 h-2.5 rounded-full bg-[#D97706] shrink-0"></span>
+                <span id="connStatusText">Conexión</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- CONTENEDOR PRINCIPAL                                                -->
+    <!-- =================================================================== -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-3">
+
+        <!-- =============================================================== -->
+        <!-- VISTA 1: PARTIDOS EN VIVO Y PRÓXIMOS 3 DÍAS (ESPN REAL)         -->
+        <!-- =============================================================== -->
+        <section id="view-matches" class="space-y-4">
+
+            <!-- Panel de Control: Fechas (3 días), Buscador y Filtros -->
+            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h1 class="font-display text-lg sm:text-xl font-extrabold text-[#0F172A] tracking-tight">Cartelera Curada en Vivo</h1>
+                        <p class="text-xs text-[#475569] mt-0.5">Datos reales de ESPN sin ligas amateur · Horarios en tu zona horaria local.</p>
+                    </div>
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-[#475569]">
+                            Listo
+                        </span>
+                        <button type="button" onclick="refreshCurrentDay()" id="btnRefreshFeed" class="min-h-[38px] px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] transition-all flex items-center gap-1.5">
+                            <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            <span>Actualizar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Selector de Fecha (Máximo 3 días hacia adelante) -->
+                <div id="dateSelectorRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <!-- Generado dinámicamente con la fecha real del dispositivo -->
+                </div>
+
+                <!-- Buscador Inteligente -->
+                <div class="relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input type="text" id="matchSearchInput" oninput="handleSearchInput()" onfocus="prefetchRemainingDays()" placeholder="Buscar equipo o liga en los próximos 3 días (o escribe un cruce ej. Real Madrid vs Barcelona)..." class="w-full min-h-[46px] pl-10 pr-10 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] focus:bg-white focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-100 focus:outline-none text-sm font-medium text-[#0F172A] transition-all">
+                    <button type="button" id="btnClearSearch" onclick="clearSearchInput()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-[#475569] hover:bg-slate-300 text-xs font-bold flex items-center justify-center" aria-label="Limpiar búsqueda">✕</button>
+                </div>
+
+                <!-- Filtros Rápidos -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                    <button type="button" onclick="setCategoryFilter('all')" id="flt-all" class="flt-btn min-h-[36px] px-3.5 rounded-full text-xs font-semibold bg-[#0F172A] text-white transition-all whitespace-nowrap">Todos</button>
+                    <button type="button" onclick="setCategoryFilter('live')" id="flt-live" class="flt-btn min-h-[36px] px-3.5 rounded-full text-xs font-semibold bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] hover:bg-slate-100 transition-all whitespace-nowrap flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#E11D48]"></span>
+                        <span>En Vivo</span>
+                        <span id="liveBadgeCount" class="font-mono text-[10px] font-bold">0</span>
+                    </button>
+                    <button type="button" onclick="setCategoryFilter('tier1')" id="flt-tier1" class="flt-btn min-h-[36px] px-3.5 rounded-full text-xs font-semibold bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] hover:bg-slate-100 transition-all whitespace-nowrap">Élite (Tier 1)</button>
+                    <button type="button" onclick="setCategoryFilter('women')" id="flt-women" class="flt-btn min-h-[36px] px-3.5 rounded-full text-xs font-semibold bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] hover:bg-slate-100 transition-all whitespace-nowrap">Femenino</button>
+                    <button type="button" onclick="setCategoryFilter('tier2')" id="flt-tier2" class="flt-btn min-h-[36px] px-3.5 rounded-full text-xs font-semibold bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] hover:bg-slate-100 transition-all whitespace-nowrap">Secundarias (Tier 2)</button>
+                </div>
+            </div>
+
+            <!-- Atajo Directo (Se muestra inmediatamente al escribir en el buscador) -->
+            <div id="directShortcutBanner" class="hidden bg-white border border-indigo-200 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-[#4F46E5] font-mono text-[10px] font-bold uppercase tracking-wider">Atajo Directo</span>
+                        <span id="shortcutSearchScopeNote" class="text-[11px] text-[#475569]">Filtrando ventana de 3 días</span>
+                    </div>
+                    <div class="text-sm font-display font-bold text-[#0F172A] truncate">
+                        Analizar directamente con IA: <span id="shortcutQueryLabel" class="text-[#4F46E5]"></span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <select id="shortcutTierChoice" class="min-h-[40px] px-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#4F46E5]">
+                        <option value="1">Profundidad Alta (Tier 1)</option>
+                        <option value="2">Resumen Conciso (Tier 2)</option>
+                    </select>
+                    <button type="button" onclick="openDirectShortcut()" class="min-h-[40px] px-4 rounded-xl bg-[#4F46E5] hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-bold transition-all shadow-xs">
+                        Abrir en Analizador →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Estado Skeleton de Carga -->
+            <div id="matchesSkeleton" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-3 animate-pulse">
+                    <div class="flex justify-between"><div class="h-3.5 bg-slate-200 rounded w-28"></div><div class="h-3.5 bg-slate-100 rounded w-16"></div></div>
+                    <div class="space-y-2.5 pt-1"><div class="h-5 bg-slate-200 rounded w-3/4"></div><div class="h-5 bg-slate-200 rounded w-2/3"></div></div>
+                    <div class="h-9 bg-slate-100 rounded-xl w-full mt-2"></div>
+                </div>
+                <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-3 animate-pulse">
+                    <div class="flex justify-between"><div class="h-3.5 bg-slate-200 rounded w-32"></div><div class="h-3.5 bg-slate-100 rounded w-16"></div></div>
+                    <div class="space-y-2.5 pt-1"><div class="h-5 bg-slate-200 rounded w-2/3"></div><div class="h-5 bg-slate-200 rounded w-3/4"></div></div>
+                    <div class="h-9 bg-slate-100 rounded-xl w-full mt-2"></div>
+                </div>
+                <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-3 animate-pulse hidden lg:block">
+                    <div class="flex justify-between"><div class="h-3.5 bg-slate-200 rounded w-24"></div><div class="h-3.5 bg-slate-100 rounded w-16"></div></div>
+                    <div class="space-y-2.5 pt-1"><div class="h-5 bg-slate-200 rounded w-3/4"></div><div class="h-5 bg-slate-200 rounded w-1/2"></div></div>
+                    <div class="h-9 bg-slate-100 rounded-xl w-full mt-2"></div>
+                </div>
+            </div>
+
+            <!-- Estado Vacío / Error de Red Honesto -->
+            <div id="matchesEmptyState" class="hidden bg-white border border-[#E2E8F0] rounded-2xl p-8 sm:p-10 text-center space-y-3">
+                <div class="w-11 h-11 rounded-full bg-slate-100 text-[#475569] mx-auto flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <h3 id="emptyStateTitle" class="font-display text-base font-bold text-[#0F172A]">Sin partidos en esta selección</h3>
+                <p id="emptyStateDesc" class="text-xs sm:text-sm text-[#475569] max-w-md mx-auto">No se encontraron partidos programados en las ligas curadas para esta fecha o filtro.</p>
+                <div class="pt-1 flex justify-center gap-2">
+                    <button type="button" onclick="refreshCurrentDay()" class="min-h-[40px] px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition-all">
+                        Reintentar carga
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid de Partidos Reales -->
+            <div id="matchesGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VISTA 2: ANALIZADOR CUANTITATIVO (4 MERCADOS) + IA CON SEARCH   -->
+        <!-- =============================================================== -->
+        <section id="view-analyzer" class="hidden space-y-4">
+
+            <!-- Estado inicial cuando no se ha elegido partido aún -->
+            <div id="analyzerNoMatchState" class="bg-white border border-[#E2E8F0] rounded-2xl p-8 sm:p-10 text-center space-y-4">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-[#4F46E5] mx-auto flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                </div>
+                <div class="space-y-1">
+                    <h2 class="font-display text-lg font-extrabold text-[#0F172A]">Selecciona un partido real para analizar</h2>
+                    <p class="text-xs sm:text-sm text-[#475569] max-w-lg mx-auto">No cargamos partidos ni estadísticas ficticias. Elige un partido real en la pestaña <strong>Partidos</strong> o inicia un cruce personalizado aquí.</p>
+                </div>
+                <div class="max-w-md mx-auto flex flex-col sm:flex-row gap-2 pt-1">
+                    <input type="text" id="quickManualMatchInput" placeholder="Ej. Arsenal vs Bayern Múnich" class="flex-1 min-h-[44px] px-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] focus:bg-white focus:border-[#4F46E5] focus:outline-none text-sm font-medium text-[#0F172A]">
+                    <button type="button" onclick="startManualMatchFromEmpty()" class="min-h-[44px] px-5 rounded-xl bg-[#4F46E5] hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition-all whitespace-nowrap">
+                        Iniciar cruce
+                    </button>
+                </div>
+                <div>
+                    <button type="button" onclick="switchTab('matches')" class="text-xs font-semibold text-[#4F46E5] hover:underline">
+                        ← Volver a la cartelera de partidos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contenido Activo del Analizador -->
+            <div id="analyzerWorkspace" class="hidden space-y-4">
+
+                <!-- Cabecera del Partido Activo -->
+                <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="anLeagueBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-[#475569]">Liga</span>
+                                <span id="anTierBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-indigo-50 text-[#4F46E5] border border-indigo-200/70">TIER 1 · PROFUNDO</span>
+                                <span id="anStateBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 text-[#475569]">PRE-PARTIDO</span>
+                            </div>
+                            <h2 id="anMatchHeadline" class="font-display text-lg sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">Local vs Visitante</h2>
+                            <div id="anMetaLine" class="text-xs text-[#475569] flex flex-wrap items-center gap-x-3 gap-y-1"></div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btnRunRealAI" onclick="runGeminiRealAnalysis()" class="min-h-[44px] px-5 rounded-xl bg-[#4F46E5] hover:bg-indigo-700 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-xs transition-all flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                <span>Ejecutar Análisis Real con IA</span>
+                            </button>
+                            <button type="button" onclick="saveAnalysisToHistory()" class="min-h-[44px] px-4 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] transition-all flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-[#059669]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                                <span>Guardar</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Estadísticas reales de ESPN Summary (solo se muestran si ESPN devuelve datos reales del partido) -->
+                    <div id="espnLiveStatsBar" class="hidden border-t border-[#E2E8F0] pt-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#475569]">Estadísticas Reales ESPN del Partido</span>
+                            <span id="espnStatsSourceNote" class="font-mono text-[10px] text-[#059669] font-semibold">ESPN Summary</span>
+                        </div>
+                        <div id="espnStatsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- Grid Principal: Izquierda Datos y Detector de Valor (5 cols) / Derecha 4 Mercados e Informe IA (7 cols) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                    <!-- COLUMNA IZQUIERDA: MÉTRICAS REALES (EDITABLES) + DETECTOR DE VALOR -->
+                    <div class="lg:col-span-5 space-y-3.5">
+
+                        <!-- Aviso de estado de datos del motor -->
+                        <div id="metricsStatusBanner" class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span id="metricsDot" class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span>
+                                <span id="metricsStatusText" class="text-xs font-medium text-[#475569] truncate">Esperando métricas reales (IA o ingreso manual)</span>
+                            </div>
+                            <button type="button" onclick="clearMathInputs()" class="text-[11px] font-semibold text-[#475569] hover:text-[#E11D48] shrink-0">Limpiar</button>
+                        </div>
+
+                        <!-- Acordeón 1: Contexto del Partido y Goles (xG / xGA / Bajas) -->
+                        <details open class="bg-white border border-[#E2E8F0] rounded-2xl shadow-xs group">
+                            <summary class="p-4 flex items-center justify-between cursor-pointer select-none">
+                                <span class="font-display text-sm font-bold text-[#0F172A] flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded-md bg-indigo-50 text-[#4F46E5] font-mono text-xs flex items-center justify-center">1</span>
+                                    Goles (xG / xGA) y Bajas
+                                </span>
+                                <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </summary>
+                            <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-3">
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Equipo Local</label>
+                                        <input type="text" id="inHomeName" oninput="syncHeadlineFromInputs()" class="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] focus:bg-white focus:border-[#4F46E5] focus:outline-none text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Equipo Visitante</label>
+                                        <input type="text" id="inAwayName" oninput="syncHeadlineFromInputs()" class="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] focus:bg-white focus:border-[#4F46E5] focus:outline-none text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Nivel de Análisis</label>
+                                        <select id="inTier" onchange="syncHeadlineFromInputs()" class="w-full min-h-[40px] px-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold text-[#0F172A] focus:outline-none">
+                                            <option value="1">Tier 1 · Profundo</option>
+                                            <option value="2">Tier 2 · Conciso</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Minuto (si En Vivo)</label>
+                                        <input type="number" min="0" max="89" id="inLiveMin" placeholder="0 (Pre)" oninput="recalculateEngine()" class="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">xG Favor (Local)</label>
+                                        <input type="number" step="0.05" min="0.1" max="5" id="inHomeXG" placeholder="ej. 1.65" oninput="recalculateEngine()" class="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">xG Favor (Visitante)</label>
+                                        <input type="number" step="0.05" min="0.1" max="5" id="inAwayXG" placeholder="ej. 1.25" oninput="recalculateEngine()" class="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">xGA Contra (Local)</label>
+                                        <input type="number" step="0.05" min="0.1" max="5" id="inHomeXGA" placeholder="ej. 1.05" oninput="recalculateEngine()" class="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">xGA Contra (Visitante)</label>
+                                        <input type="number" step="0.05" min="0.1" max="5" id="inAwayXGA" placeholder="ej. 1.35" oninput="recalculateEngine()" class="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Impacto Bajas Local (%)</label>
+                                        <input type="number" min="0" max="40" id="inHomeInjPct" placeholder="0" oninput="recalculateEngine()" class="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Impacto Bajas Vis. (%)</label>
+                                        <input type="number" min="0" max="40" id="inAwayInjPct" placeholder="0" oninput="recalculateEngine()" class="w-full min-h-[40px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A] focus:border-[#4F46E5] focus:outline-none">
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Acordeón 2: Córners y Tiros a Puerta -->
+                        <details class="bg-white border border-[#E2E8F0] rounded-2xl shadow-xs group">
+                            <summary class="p-4 flex items-center justify-between cursor-pointer select-none">
+                                <span class="font-display text-sm font-bold text-[#0F172A] flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded-md bg-emerald-50 text-[#059669] font-mono text-xs flex items-center justify-center">2</span>
+                                    Córners y Tiros a Puerta
+                                </span>
+                                <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </summary>
+                            <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-3">
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Córners Favor Loc.</label>
+                                        <input type="number" step="0.1" min="0" max="15" id="inHomeCorF" placeholder="ej. 5.6" oninput="recalculateEngine()" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Córners Contra Loc.</label>
+                                        <input type="number" step="0.1" min="0" max="15" id="inHomeCorA" placeholder="ej. 4.2" oninput="recalculateEngine()" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Córners Favor Vis.</label>
+                                        <input type="number" step="0.1" min="0" max="15" id="inAwayCorF" placeholder="ej. 4.8" oninput="recalculateEngine()" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Córners Contra Vis.</label>
+                                        <input type="number" step="0.1" min="0" max="15" id="inAwayCorA" placeholder="ej. 5.1" oninput="recalculateEngine()" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                </div>
+                                <div class="border-t border-slate-100 pt-2.5 grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Tiros Puerta Favor Loc.</label>
+                                        <input type="number" step="0.1" min="0" max="15" id="inHomeSotF" placeholder="ej. 5.1" oninput="recalculateEngine()" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Tiros Puerta Contra Loc.</label>
+                                        <input type="number" step="0.1" min="0" max="15" id="inHomeSotA" placeholder="ej. 3.6" oninput="recalculateEngine()" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Tiros Puerta Favor Vis.</label>
+                                        <input type="number" step="0.1" min="0" max="15" id="inAwaySotF" placeholder="ej. 4.3" oninput="recalculateEngine()" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Tiros Puerta Contra Vis.</label>
+                                        <input type="number" step="0.1" min="0" max="15" id="inAwaySotA" placeholder="ej. 4.7" oninput="recalculateEngine()" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Acordeón 3: Árbitro, Tarjetas y Faltas -->
+                        <details class="bg-white border border-[#E2E8F0] rounded-2xl shadow-xs group">
+                            <summary class="p-4 flex items-center justify-between cursor-pointer select-none">
+                                <span class="font-display text-sm font-bold text-[#0F172A] flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded-md bg-amber-50 text-[#D97706] font-mono text-xs flex items-center justify-center">3</span>
+                                    Árbitro, Tarjetas y Tensión
+                                </span>
+                                <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </summary>
+                            <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-3">
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Árbitro Designado</label>
+                                        <input type="text" id="inRefName" placeholder="Sin confirmar" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] text-xs font-medium text-[#0F172A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Amarillas/PJ Árbitro</label>
+                                        <input type="number" step="0.1" min="0.5" max="10" id="inRefAvg" placeholder="ej. 4.8" oninput="recalculateEngine()" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Amarillas/PJ Local</label>
+                                        <input type="number" step="0.1" min="0.2" max="6" id="inHomeYel" placeholder="ej. 2.1" oninput="recalculateEngine()" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#475569] mb-1">Amarillas/PJ Visitante</label>
+                                        <input type="number" step="0.1" min="0.2" max="6" id="inAwayYel" placeholder="ej. 2.4" oninput="recalculateEngine()" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A]">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-medium text-[#475569] mb-1">Tensión del Encuentro</label>
+                                    <select id="inTension" onchange="recalculateEngine()" class="w-full min-h-[38px] px-3 rounded-xl border border-[#E2E8F0] bg-white text-xs font-medium text-[#0F172A]">
+                                        <option value="normal">Normal (Liga regular)</option>
+                                        <option value="high">Alta (Duelo directo / Descenso / Copa)</option>
+                                        <option value="derby">Clásico / Derbi / Eliminatoria</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Detector de Valor / Partido Trampa -->
+                        <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-xs space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="font-display text-xs font-bold uppercase tracking-wider text-[#0F172A]">Detector de Valor / Trampa</h3>
+                                <span id="evVerdictBadge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-[#475569]">Opcional</span>
+                            </div>
+                            <div class="grid grid-cols-12 gap-2">
+                                <select id="evMarketSelect" onchange="calculateEdge()" class="col-span-8 min-h-[42px] px-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-medium text-[#0F172A] focus:outline-none">
+                                    <option value="">Calcula métricas primero...</option>
+                                </select>
+                                <input type="number" step="0.01" min="1.01" id="evOddInput" placeholder="Cuota 1.85" oninput="calculateEdge()" class="col-span-4 min-h-[42px] px-2.5 rounded-xl border border-[#E2E8F0] font-mono text-xs font-bold text-center text-[#0F172A] focus:border-[#4F46E5] focus:outline-none">
+                            </div>
+                            <p id="evExplanation" class="font-mono text-[11px] text-[#475569]">Ingresa la cuota decimal de tu casa para comparar probabilidad real vs. implícita.</p>
+                        </div>
+                    </div>
+
+                    <!-- COLUMNA DERECHA: PICK PRINCIPAL + 4 MERCADOS + DOSSIER IA -->
+                    <div class="lg:col-span-7 space-y-4">
+
+                        <!-- Tarjeta Pick Principal del Motor -->
+                        <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-[#059669] flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-[#059669]"></span>
+                                    Escenario Más Probable del Motor
+                                </span>
+                                <span id="engineDataQualityBadge" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-[#475569]">Sin calcular</span>
+                            </div>
+
+                            <div id="heroEmptyPrompt" class="bg-[#F8FAFC] border border-dashed border-[#E2E8F0] rounded-xl p-4 text-center text-xs text-[#475569]">
+                                Pulsa <strong class="text-[#0F172A]">"Ejecutar Análisis Real con IA"</strong> arriba para investigar xG, bajas, árbitro y estadísticas reales en internet, o introduce tus propios datos a la izquierda.
+                            </div>
+
+                            <div id="heroPicksGrid" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-7 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 flex flex-col justify-between">
+                                    <div class="flex items-center justify-between">
+                                        <span id="pick1Cat" class="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white text-[#059669] border border-emerald-200">#1</span>
+                                        <span class="text-[11px] font-semibold text-[#059669]">Mayor probabilidad</span>
+                                    </div>
+                                    <div id="pick1Title" class="font-display text-base sm:text-lg font-extrabold text-[#0F172A] mt-2 leading-tight">—</div>
+                                    <div class="flex items-baseline gap-2 mt-1">
+                                        <span id="pick1Prob" class="font-mono tabular text-2xl font-extrabold text-[#059669]">—</span>
+                                        <span class="text-[11px] text-[#475569]">probabilidad estimada</span>
+                                    </div>
+                                </div>
+                                <div class="sm:col-span-5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 flex flex-col justify-between">
+                                    <span id="pick2Cat" class="font-mono text-[10px] font-bold uppercase text-[#475569]">#2</span>
+                                    <div id="pick2Title" class="font-display text-sm font-bold text-[#0F172A] mt-1.5 leading-snug">—</div>
+                                    <div id="pick2Prob" class="font-mono tabular text-xl font-extrabold text-[#4F46E5] mt-1">—</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grid de los 4 Mercados Cuantitativos -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+
+                            <!-- Mercado 1: Goles & 1X2 -->
+                            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-xs space-y-3">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                    <h3 class="font-display text-sm font-bold text-[#0F172A]">Goles & 1X2</h3>
+                                    <span id="mGoalsExp" class="font-mono tabular text-[11px] font-bold text-[#4F46E5] bg-indigo-50 px-2 py-0.5 rounded-md">Esp: —</span>
+                                </div>
+                                <div class="space-y-1.5 text-[11px]">
+                                    <div class="flex justify-between">
+                                        <span class="text-[#475569] font-medium">1 / X / 2</span>
+                                        <span id="m1X2Text" class="font-mono tabular font-bold text-[#0F172A]">— / — / —</span>
+                                    </div>
+                                    <div class="w-full h-2 rounded-full overflow-hidden flex bg-slate-100">
+                                        <div id="barHome" class="prob-bar bg-[#0F172A] h-full" style="width: 0%"></div>
+                                        <div id="barDraw" class="prob-bar bg-slate-400 h-full" style="width: 0%"></div>
+                                        <div id="barAway" class="prob-bar bg-[#4F46E5] h-full" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div class="space-y-1.5 text-xs pt-0.5">
+                                    <div class="flex justify-between"><span class="text-[#475569]">Doble Op. (1X / X2)</span><span id="mDoubleChance" class="font-mono tabular font-bold text-[#0F172A]">— / —</span></div>
+                                    <div class="flex justify-between"><span class="text-[#475569]">Más / Menos 1.5</span><span id="mOU15" class="font-mono tabular font-bold text-[#0F172A]">— / —</span></div>
+                                    <div class="flex justify-between"><span class="text-[#475569]">Más / Menos 2.5</span><span id="mOU25" class="font-mono tabular font-bold text-[#0F172A]">— / —</span></div>
+                                    <div class="flex justify-between"><span class="text-[#475569]">Ambos Anotan (BTTS)</span><span id="mBTTS" class="font-mono tabular font-bold text-[#0F172A]">—</span></div>
+                                </div>
+                            </div>
+
+                            <!-- Mercado 2: Córners -->
+                            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-xs space-y-3">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                    <h3 class="font-display text-sm font-bold text-[#0F172A]">Córners</h3>
+                                    <span id="mCorExp" class="font-mono tabular text-[11px] font-bold text-[#059669] bg-emerald-50 px-2 py-0.5 rounded-md">Esp: —</span>
+                                </div>
+                                <div class="text-[11px] bg-[#F8FAFC] border border-slate-100 rounded-lg px-2.5 py-1.5 flex justify-between items-center">
+                                    <span class="text-[#475569]">Favorito en córners</span>
+                                    <span id="mCorFav" class="font-semibold text-[#0F172A] truncate max-w-[130px]">—</span>
+                                </div>
+                                <div class="space-y-1.5 text-xs">
+                                    <div class="flex justify-between"><span class="text-[#475569]">Más / Menos 8.5</span><span id="mCor85" class="font-mono tabular font-bold text-[#0F172A]">— / —</span></div>
+                                    <div class="flex justify-between"><span class="text-[#475569]">Más / Menos 9.5</span><span id="mCor95" class="font-mono tabular font-bold text-[#0F172A]">— / —</span></div>
+                                    <div class="flex justify-between"><span class="text-[#475569]">Más / Menos 10.5</span><span id="mCor105" class="font-mono tabular font-bold text-[#0F172A]">— / —</span></div>
+                                </div>
+                            </div>
+
+                            <!-- Mercado 3: Tiros a Puerta -->
+                            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-xs space-y-3">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                    <h3 class="font-display text-sm font-bold text-[#0F172A]">Tiros a Puerta</h3>
+                                    <span id="mSotExp" class="font-mono tabular text-[11px] font-bold text-[#4F46E5] bg-indigo-50 px-2 py-0.5 rounded-md">Esp: —</span>
+                                </div>
+                                <div class="text-[11px] bg-[#F8FAFC] border border-slate-100 rounded-lg px-2.5 py-1.5 flex justify-between items-center">
+                                    <span class="text-[#475569]">Más remates al arco</span>
+                                    <span id="mSotFav" class="font-semibold text-[#0F172A] truncate max-w-[130px]">—</span>
+                                </div>
+                                <div class="space-y-1.5 text-xs">
+                                    <div class="flex justify-between"><span class="text-[#475569]">Más / Menos 7.5</span><span id="mSot75" class="font-mono tabular font-bold text-[#0F172A]">— / —</span></div>
+                                    <div class="flex justify-between"><span class="text-[#475569]">Más / Menos 8.5</span><span id="mSot85" class="font-mono tabular font-bold text-[#0F172A]">— / —</span></div>
+                                    <div class="flex justify-between"><span class="text-[#475569]">Más / Menos 9.5</span><span id="mSot95" class="font-mono tabular font-bold text-[#0F172A]">— / —</span></div>
+                                </div>
+                            </div>
+
+                            <!-- Mercado 4: Tarjetas & Árbitro -->
+                            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-xs space-y-3">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                    <h3 class="font-display text-sm font-bold text-[#0F172A]">Tarjetas & Árbitro</h3>
+                                    <span id="mCardExp" class="font-mono tabular text-[11px] font-bold text-[#D97706] bg-amber-50 px-2 py-0.5 rounded-md">Esp: —</span>
+                                </div>
+                                <div class="text-[11px] bg-[#F8FAFC] border border-slate-100 rounded-lg px-2.5 py-1.5 flex justify-between items-center">
+                                    <span class="text-[#475569]">Árbitro</span>
+                                    <span id="mCardRefLabel" class="font-semibold text-[#0F172A] truncate max-w-[145px]">Sin confirmar</span>
+                                </div>
+                                <div class="space-y-1.5 text-xs">
+                                    <div class="flex justify-between"><span class="text-[#475569]">Más / Menos 3.5</span><span id="mCard35" class="font-mono tabular font-bold text-[#0F172A]">— / —</span></div>
+                                    <div class="flex justify-between"><span class="text-[#475569]">Más / Menos 4.5</span><span id="mCard45" class="font-mono tabular font-bold text-[#0F172A]">— / —</span></div>
+                                    <div class="flex justify-between"><span class="text-[#475569]">Más / Menos 5.5</span><span id="mCard55" class="font-mono tabular font-bold text-[#0F172A]">— / —</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dossier Táctico con IA + Búsqueda en Google -->
+                        <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                <div>
+                                    <h3 class="font-display text-base font-extrabold text-[#0F172A] flex items-center gap-2">
+                                        <span>Informe Táctico IA + Google Search</span>
+                                    </h3>
+                                    <p class="text-xs text-[#475569] mt-0.5">Investiga bajas confirmadas, árbitro, xG reciente y rellena automáticamente el motor.</p>
+                                </div>
+                                <span id="aiModeChip" class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-[#4F46E5] border border-indigo-200/70">TIER 1</span>
+                            </div>
+
+                            <!-- Estado de Carga IA -->
+                            <div id="aiLoadingState" class="hidden py-8 flex flex-col items-center justify-center text-center space-y-3">
+                                <div class="w-8 h-8 rounded-full border-2 border-slate-200 border-t-[#4F46E5] animate-spin"></div>
+                                <div class="space-y-1">
+                                    <p class="text-xs font-semibold text-[#0F172A]">Buscando datos reales en Google y procesando modelo...</p>
+                                    <p class="text-[11px] text-[#475569]">Consultando bajas, árbitro designado, xG, córners y remates recientes.</p>
+                                </div>
+                            </div>
+
+                            <!-- Resultado IA -->
+                            <div id="aiReportContent" class="text-sm text-[#475569] leading-relaxed">
+                                <div class="bg-[#F8FAFC] border border-dashed border-[#E2E8F0] rounded-xl p-5 text-center text-xs text-[#475569]">
+                                    Aún no se ha ejecutado el análisis IA para este partido. Usa el botón <strong class="text-[#0F172A]">"Ejecutar Análisis Real con IA"</strong> en la cabecera.
+                                </div>
+                            </div>
+
+                            <!-- Fuentes Web Consultadas (Grounding Metadata) -->
+                            <div id="aiSourcesBox" class="hidden border-t border-slate-100 pt-3 space-y-2">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-[#475569]">Fuentes web consultadas en tiempo real</div>
+                                <div id="aiSourcesList" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VISTA 3: HISTORIAL Y SEGUIMIENTO REAL                           -->
+        <!-- =============================================================== -->
+        <section id="view-history" class="hidden space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-xs">
+                    <div class="text-[11px] font-semibold uppercase text-[#475569]">Registrados</div>
+                    <div id="statTotal" class="font-mono tabular text-2xl font-extrabold text-[#0F172A] mt-1">0</div>
+                </div>
+                <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-xs">
+                    <div class="text-[11px] font-semibold uppercase text-[#059669]">Acertadas</div>
+                    <div id="statWins" class="font-mono tabular text-2xl font-extrabold text-[#059669] mt-1">0</div>
+                </div>
+                <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-xs">
+                    <div class="text-[11px] font-semibold uppercase text-[#E11D48]">Falladas</div>
+                    <div id="statLosses" class="font-mono tabular text-2xl font-extrabold text-[#E11D48] mt-1">0</div>
+                </div>
+                <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-xs">
+                    <div class="text-[11px] font-semibold uppercase text-[#4F46E5]">Tasa Acierto</div>
+                    <div id="statWinRate" class="font-mono tabular text-2xl font-extrabold text-[#4F46E5] mt-1">—</div>
+                </div>
+            </div>
+
+            <!-- Desglose por Mercado -->
+            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-xs">
+                <h3 class="font-display text-xs font-bold uppercase tracking-wider text-[#475569] mb-3">Tasa de Acierto por Mercado</h3>
+                <div id="historyMarketStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <!-- Listado de Registros -->
+            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 class="font-display text-base font-bold text-[#0F172A]">Seguimiento de Análisis</h2>
+                        <p class="text-xs text-[#475569]">Marca cada resultado al finalizar el partido para medir rentabilidad real.</p>
+                    </div>
+                    <button type="button" onclick="exportHistoryCSV()" class="min-h-[38px] px-4 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-semibold transition-all">
+                        Exportar CSV
+                    </button>
+                </div>
+                <div id="historyItemsList" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: CONEXIÓN SEGURA (PROXY APPS SCRIPT O CLAVE LOCAL)            -->
+    <!-- =================================================================== -->
+    <div id="connectionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/45 backdrop-blur-xs">
+        <div class="bg-white border border-[#E2E8F0] rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
+            <div class="sticky top-0 bg-white border-b border-[#E2E8F0] px-5 py-4 flex items-center justify-between rounded-t-2xl">
+                <div>
+                    <h2 class="font-display text-base sm:text-lg font-extrabold text-[#0F172A]">Conexión Segura con IA</h2>
+                    <p class="text-xs text-[#475569]">Cero claves expuestas en el código fuente de GitHub.</p>
+                </div>
+                <button type="button" onclick="closeConnectionModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-[#475569] font-bold flex items-center justify-center" aria-label="Cerrar">✕</button>
+            </div>
+
+            <div class="p-5 space-y-5">
+                <!-- Selector de Modo de Conexión -->
+                <div class="grid grid-cols-2 gap-2 p-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                    <button type="button" onclick="selectConnTab('proxy')" id="connTab-proxy" class="min-h-[40px] rounded-lg text-xs font-bold transition-all bg-white text-[#0F172A] shadow-xs border border-[#E2E8F0]">
+                        Modo Producción (Proxy)
+                    </button>
+                    <button type="button" onclick="selectConnTab('local')" id="connTab-local" class="min-h-[40px] rounded-lg text-xs font-bold transition-all text-[#475569] hover:text-[#0F172A]">
+                        Modo Personal (Local iPad)
+                    </button>
+                </div>
+
+                <!-- PANEL 1: MODO PRODUCCIÓN PÚBLICO (APPS SCRIPT PROXY) -->
+                <div id="connPanel-proxy" class="space-y-4">
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-900 space-y-1">
+                        <div class="font-bold">Recomendado para publicar en tu dominio .me / GitHub Pages</div>
+                        <p class="text-emerald-800">Tu Gemini API Key vive oculta en el servidor de Google Apps Script. El navegador solo llama a la URL pública de tu Web App.</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="cfgProxyUrl" class="block text-xs font-bold text-[#0F172A]">URL de tu Web App de Google Apps Script</label>
+                        <input type="url" id="cfgProxyUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E2E8F0] font-mono text-xs text-[#0F172A] focus:border-[#4F46E5] focus:outline-none">
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button type="button" onclick="saveProxyConfig()" class="min-h-[40px] px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold">Guardar y Activar Proxy</button>
+                            <button type="button" onclick="clearProxyConfig()" class="min-h-[40px] px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-rose-50 text-[#475569] hover:text-[#E11D48] border border-[#E2E8F0] text-xs font-semibold">Desconectar</button>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-[#0F172A]">Backend gratuito listo para pegar (Code.gs)</span>
+                            <button type="button" onclick="copyAppsScriptCode()" class="min-h-[36px] px-3.5 rounded-lg bg-[#4F46E5] hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                                <span>Copiar Code.gs</span>
+                            </button>
+                        </div>
+                        <ol class="text-xs text-[#475569] space-y-1.5 list-decimal list-inside leading-relaxed">
+                            <li>Entra a <strong>script.google.com</strong> → Nuevo proyecto y pega el código copiado en <code class="font-mono text-[#0F172A]">Code.gs</code>.</li>
+                            <li>Ve a <strong>Configuración del proyecto → Propiedades de secuencia de comandos</strong> y crea la propiedad <code class="font-mono text-[#0F172A]">GEMINI_API_KEY</code> con tu clave de Google AI Studio.</li>
+                            <li>Pulsa <strong>Implementar → Nueva implementación → Aplicación web</strong> (Ejecutar como: <em>Yo</em> · Acceso: <em>Cualquier usuario</em>) y pega arriba la URL <code class="font-mono text-[#0F172A]">/exec</code>.</li>
+                        </ol>
+                        <details class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
+                            <summary class="text-xs font-semibold text-[#4F46E5] cursor-pointer">Ver código completo de Code.gs</summary>
+                            <pre id="codeGsPreview" class="mt-2 text-[11px] font-mono text-[#0F172A] overflow-x-auto whitespace-pre leading-relaxed"></pre>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- PANEL 2: MODO PERSONAL LOCAL (IPAD) -->
+                <div id="connPanel-local" class="hidden space-y-4">
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 space-y-1">
+                        <div class="font-bold">Solo para uso personal en este navegador / iPad</div>
+                        <p class="text-amber-800">Tu API Key se guarda exclusivamente en el <code class="font-mono">localStorage</code> de este dispositivo. Nunca se escribe en tu código HTML ni se sube a GitHub.</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="cfgLocalApiKey" class="block text-xs font-bold text-[#0F172A]">Gemini API Key (Google AI Studio)</label>
+                        <div class="relative">
+                            <input type="password" id="cfgLocalApiKey" placeholder="AIzaSy..." class="w-full min-h-[44px] pl-3.5 pr-16 rounded-xl border border-[#E2E8F0] font-mono text-xs text-[#0F172A] focus:border-[#4F46E5] focus:outline-none">
+                            <button type="button" onclick="toggleKeyVisibility()" id="btnToggleKey" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[#475569] hover:text-[#0F172A] px-2 py-1">Ver</button>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button type="button" onclick="saveLocalKeyConfig()" class="min-h-[40px] px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold">Guardar en este dispositivo</button>
+                            <button type="button" onclick="clearLocalKeyConfig()" class="min-h-[40px] px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-rose-50 text-[#475569] hover:text-[#E11D48] border border-[#E2E8F0] text-xs font-semibold">Borrar clave</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. CONSTANTES DE LIGAS CURADAS Y CONFIGURACIÓN SEGURA (CERO CLAVES)
+        // =========================================================================
+        const CURATED_LEAGUES = [
+            // Tier 1 — Élite Masculino
+            { slug: 'eng.1', name: 'Premier League', tier: 1, category: 'men_t1', women: false },
+            { slug: 'esp.1', name: 'LaLiga', tier: 1, category: 'men_t1', women: false },
+            { slug: 'ita.1', name: 'Serie A', tier: 1, category: 'men_t1', women: false },
+            { slug: 'ger.1', name: 'Bundesliga', tier: 1, category: 'men_t1', women: false },
+            { slug: 'fra.1', name: 'Ligue 1', tier: 1, category: 'men_t1', women: false },
+            { slug: 'uefa.champions', name: 'Champions League', tier: 1, category: 'men_t1', women: false },
+            { slug: 'uefa.europa', name: 'Europa League', tier: 1, category: 'men_t1', women: false },
+            { slug: 'conmebol.libertadores', name: 'Copa Libertadores', tier: 1, category: 'men_t1', women: false },
+            { slug: 'arg.1', name: 'Liga Profesional Arg.', tier: 1, category: 'men_t1', women: false },
+            { slug: 'bra.1', name: 'Brasileirão', tier: 1, category: 'men_t1', women: false },
+            { slug: 'mex.1', name: 'Liga MX', tier: 1, category: 'men_t1', women: false },
+            { slug: 'per.1', name: 'Liga 1 Perú', tier: 1, category: 'men_t1', women: false },
+            { slug: 'usa.1', name: 'MLS', tier: 1, category: 'men_t1', women: false },
+
+            // Tier 1 — Fútbol Femenino Élite
+            { slug: 'eng.w.1', name: 'WSL Inglaterra', tier: 1, category: 'women_t1', women: true },
+            { slug: 'esp.w.1', name: 'Liga F España', tier: 1, category: 'women_t1', women: true },
+            { slug: 'usa.nwsl', name: 'NWSL', tier: 1, category: 'women_t1', women: true },
+            { slug: 'uefa.wchampions', name: 'UEFA Women\'s CL', tier: 1, category: 'women_t1', women: true },
+
+            // Tier 2 — Secundarias Conocidas (Resumen Conciso)
+            { slug: 'eng.2', name: 'EFL Championship', tier: 2, category: 'tier2', women: false },
+            { slug: 'ned.1', name: 'Eredivisie', tier: 2, category: 'tier2', women: false },
+            { slug: 'por.1', name: 'Primeira Liga', tier: 2, category: 'tier2', women: false },
+            { slug: 'tur.1', name: 'Süper Lig', tier: 2, category: 'tier2', women: false },
+            { slug: 'uefa.europa.conf', name: 'Conference League', tier: 2, category: 'tier2', women: false },
+            { slug: 'conmebol.sudamericana', name: 'Copa Sudamericana', tier: 2, category: 'tier2', women: false },
+            { slug: 'col.1', name: 'Liga Colombia', tier: 2, category: 'tier2', women: false },
+            { slug: 'chi.1', name: 'Liga Chile', tier: 2, category: 'tier2', women: false },
+            { slug: 'esp.copa_del_rey', name: 'Copa del Rey', tier: 2, category: 'tier2', women: false },
+            { slug: 'eng.fa', name: 'FA Cup', tier: 2, category: 'tier2', women: false }
+        ];
+
+        const APPS_SCRIPT_CODE = `// MatchLab Proxy Seguro — Google Apps Script (Code.gs)
+// Guarda tu clave en: Configuración del proyecto -> Propiedades de secuencia de comandos -> GEMINI_API_KEY
+function doPost(e) {
+  try {
+    var apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+    if (!apiKey) {
+      return jsonOutput({ error: 'Falta configurar GEMINI_API_KEY en Script Properties.' });
+    }
+    var req = JSON.parse(e.postData.contents || '{}');
+    var payload = {
+      contents: [{ parts: [{ text: String(req.userQuery || '') }] }],
+      tools: [{ google_search: {} }],
+      systemInstruction: { parts: [{ text: String(req.systemPrompt || '') }] }
+    };
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+    var res = UrlFetchApp.fetch(url, {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+    return ContentService.createTextOutput(res.getContentText()).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return jsonOutput({ error: String(err) });
+  }
+}
+
+function jsonOutput(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+        const STORAGE_KEYS = {
+            PROXY_URL: 'matchlab_proxy_url_v2',
+            LOCAL_KEY: 'matchlab_local_gemini_key_v2',
+            CONN_MODE: 'matchlab_conn_mode_v2',
+            HISTORY: 'matchlab_history_v2',
+            CACHE_PREFIX: 'matchlab_espn_day_'
+        };
+
+        // Estado global en memoria
+        let selectedDayOffset = 0; // 0 = Hoy, 1 = Mañana, 2 = Pasado, 3 = +3 Días
+        let activeFilter = 'all';
+        let matchesByDay = {};     // { 'YYYYMMDD': Match[] }
+        let prefetchStarted = false;
+        let activeMatch = null;    // Partido actualmente cargado en el Analizador
+        let lastMathResult = null; // Último cálculo real del motor de 4 mercados
+
+        // =========================================================================
+        // 2. SEGURIDAD (XSS ESCAPE, URL SANITIZATION) Y UTILIDADES
+        // =========================================================================
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeUrl(url) {
+            try {
+                const parsed = new URL(String(url || ''));
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                    return parsed.href;
+                }
+            } catch (_) {}
+            return '';
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-[#059669] text-white border-emerald-700',
+                error: 'bg-[#E11D48] text-white border-rose-700',
+                warning: 'bg-[#D97706] text-white border-amber-700',
+                info: 'bg-[#0F172A] text-white border-slate-700'
+            };
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg border transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (_) {
+                copied = false;
+            }
+            document.body.removeChild(ta);
+            return copied;
+        }
+
+        // Fecha local YYYYMMDD sin desfase UTC
+        function getDateInfo(offsetDays) {
+            const d = new Date();
+            d.setHours(12, 0, 0, 0);
+            d.setDate(d.getDate() + offsetDays);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            const shortLabel = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+            const titles = ['Hoy', 'Mañana', 'Pasado (+2d)', '+3 Días'];
+            return {
+                offset: offsetDays,
+                yyyymmdd: `${yyyy}${mm}${dd}`,
+                title: titles[offsetDays],
+                shortLabel
+            };
+        }
+
+        async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 9000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { ...options, signal: controller.signal });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return await res.json();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        // =========================================================================
+        // 3. NAVEGACIÓN Y MODAL DE CONEXIÓN SEGURA
+        // =========================================================================
+        function switchTab(tab) {
+            ['matches', 'analyzer', 'history'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`nav-${t}`);
+                btn.className = t === tab
+                    ? 'flex-1 md:flex-none min-h-[40px] px-4 sm:px-5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-[#0F172A] text-white flex items-center justify-center gap-1.5'
+                    : 'flex-1 md:flex-none min-h-[40px] px-4 sm:px-5 rounded-full text-xs sm:text-sm font-semibold transition-all text-[#475569] hover:text-[#0F172A] hover:bg-slate-100 flex items-center justify-center gap-1.5';
+            });
+            if (tab === 'history') renderHistoryView();
+        }
+
+        function getActiveConnection() {
+            const mode = localStorage.getItem(STORAGE_KEYS.CONN_MODE) || 'proxy';
+            const proxyUrl = (localStorage.getItem(STORAGE_KEYS.PROXY_URL) || '').trim();
+            const localKey = (localStorage.getItem(STORAGE_KEYS.LOCAL_KEY) || '').trim();
+            if (mode === 'proxy' && proxyUrl) return { type: 'proxy', value: proxyUrl };
+            if (mode === 'local' && localKey) return { type: 'local', value: localKey };
+            if (proxyUrl) return { type: 'proxy', value: proxyUrl };
+            if (localKey) return { type: 'local', value: localKey };
+            return { type: 'none', value: '' };
+        }
+
+        function updateConnectionIndicator() {
+            const conn = getActiveConnection();
+            const dot = document.getElementById('connStatusDot');
+            const txt = document.getElementById('connStatusText');
+            if (conn.type === 'proxy') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-[#059669] shrink-0';
+                txt.textContent = 'Proxy Activo';
+            } else if (conn.type === 'local') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-[#059669] shrink-0';
+                txt.textContent = 'Local Activo';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-[#D97706] shrink-0';
+                txt.textContent = 'Conexión';
+            }
+        }
+
+        function openConnectionModal() {
+            const modal = document.getElementById('connectionModal');
+            document.getElementById('cfgProxyUrl').value = localStorage.getItem(STORAGE_KEYS.PROXY_URL) || '';
+            document.getElementById('cfgLocalApiKey').value = localStorage.getItem(STORAGE_KEYS.LOCAL_KEY) || '';
+            document.getElementById('codeGsPreview').textContent = APPS_SCRIPT_CODE;
+            const preferredMode = localStorage.getItem(STORAGE_KEYS.CONN_MODE) || 'proxy';
+            selectConnTab(preferredMode);
+            modal.classList.remove('hidden');
+        }
+
+        function closeConnectionModal() {
+            document.getElementById('connectionModal').classList.add('hidden');
+        }
+
+        function selectConnTab(tab) {
+            ['proxy', 'local'].forEach(t => {
+                document.getElementById(`connPanel-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`connTab-${t}`);
+                btn.className = t === tab
+                    ? 'min-h-[40px] rounded-lg text-xs font-bold transition-all bg-white text-[#0F172A] shadow-xs border border-[#E2E8F0]'
+                    : 'min-h-[40px] rounded-lg text-xs font-bold transition-all text-[#475569] hover:text-[#0F172A]';
+            });
+        }
+
+        function saveProxyConfig() {
+            const url = document.getElementById('cfgProxyUrl').value.trim();
+            if (!url || !url.startsWith('https://script.google.com/')) {
+                showToast('Ingresa una URL válida de Google Apps Script (https://script.google.com/...)', 'warning');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEYS.PROXY_URL, url);
+            localStorage.setItem(STORAGE_KEYS.CONN_MODE, 'proxy');
+            updateConnectionIndicator();
+            closeConnectionModal();
+            showToast('Modo Producción (Proxy) activado', 'success');
+        }
+
+        function clearProxyConfig() {
+            localStorage.removeItem(STORAGE_KEYS.PROXY_URL);
+            document.getElementById('cfgProxyUrl').value = '';
+            updateConnectionIndicator();
+            showToast('Proxy desconectado', 'info');
+        }
+
+        function saveLocalKeyConfig() {
+            const key = document.getElementById('cfgLocalApiKey').value.trim();
+            if (!key || key.length < 15) {
+                showToast('Ingresa una API Key válida de Google AI Studio', 'warning');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEYS.LOCAL_KEY, key);
+            localStorage.setItem(STORAGE_KEYS.CONN_MODE, 'local');
+            updateConnectionIndicator();
+            closeConnectionModal();
+            showToast('API Key guardada solo en este dispositivo', 'success');
+        }
+
+        function clearLocalKeyConfig() {
+            localStorage.removeItem(STORAGE_KEYS.LOCAL_KEY);
+            document.getElementById('cfgLocalApiKey').value = '';
+            updateConnectionIndicator();
+            showToast('Clave local eliminada', 'info');
+        }
+
+        function toggleKeyVisibility() {
+            const input = document.getElementById('cfgLocalApiKey');
+            const btn = document.getElementById('btnToggleKey');
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.textContent = isHidden ? 'Ocultar' : 'Ver';
+        }
+
+        function copyAppsScriptCode() {
+            const ok = copyTextFallback(APPS_SCRIPT_CODE);
+            if (ok) {
+                showToast('Código Code.gs copiado al portapapeles', 'success');
+            } else {
+                showToast('Abre "Ver código completo" para copiar manualmente', 'warning');
+            }
+        }
+
+        // =========================================================================
+        // 4. CARTELERA REAL ESPN (VENTANA 3 DÍAS + CACHÉ SESSIONSTORAGE)
+        // =========================================================================
+        function renderDateSelector() {
+            const row = document.getElementById('dateSelectorRow');
+            const buttons = [0, 1, 2, 3].map(offset => {
+                const info = getDateInfo(offset);
+                const active = offset === selectedDayOffset;
+                return `
+                    <button type="button" onclick="selectDateOffset(${offset})" class="min-h-[44px] px-3 py-2 rounded-xl border text-left transition-all flex items-center justify-between ${active ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-xs' : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#0F172A] hover:bg-slate-100'}">
+                        <span class="text-xs font-bold">${escapeHTML(info.title)}</span>
+                        <span class="font-mono text-[11px] ${active ? 'text-slate-300' : 'text-[#475569]'}">${escapeHTML(info.shortLabel)}</span>
+                    </button>
+                `;
+            });
+            row.innerHTML = buttons.join('');
+        }
+
+        async function selectDateOffset(offset) {
+            selectedDayOffset = offset;
+            renderDateSelector();
+            await loadMatchesForOffset(offset, false);
+            renderMatchesView();
+        }
+
+        async function refreshCurrentDay() {
+            const icon = document.getElementById('refreshIcon');
+            icon.classList.add('animate-spin');
+            await loadMatchesForOffset(selectedDayOffset, true);
+            icon.classList.remove('animate-spin');
+            renderMatchesView();
+            showToast('Cartelera actualizada con ESPN', 'success');
+        }
+
+        function readDayCache(yyyymmdd, offsetDays) {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_KEYS.CACHE_PREFIX + yyyymmdd);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                const ttl = offsetDays === 0 ? 90 * 1000 : 10 * 60 * 1000;
+                if (Date.now() - parsed.ts < ttl) {
+                    return parsed;
+                }
+            } catch (_) {}
+            return null;
+        }
+
+        function writeDayCache(yyyymmdd, matches) {
+            try {
+                sessionStorage.setItem(STORAGE_KEYS.CACHE_PREFIX + yyyymmdd, JSON.stringify({
+                    ts: Date.now(),
+                    matches
+                }));
+            } catch (_) {}
+        }
+
+        async function loadMatchesForOffset(offsetDays, forceRefresh = false, silent = false) {
+            const info = getDateInfo(offsetDays);
+            const badge = document.getElementById('syncStatusBadge');
+
+            if (!forceRefresh) {
+                const cached = readDayCache(info.yyyymmdd, offsetDays);
+                if (cached) {
+                    matchesByDay[info.yyyymmdd] = cached.matches;
+                    if (!silent) {
+                        const timeStr = new Date(cached.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-50 text-[#059669] border border-emerald-200';
+                        badge.textContent = `Caché ${timeStr} · ${cached.matches.length}`;
+                    }
+                    return { ok: true, count: cached.matches.length };
+                }
+            }
+
+            if (!silent) {
+                document.getElementById('matchesSkeleton').classList.remove('hidden');
+                document.getElementById('matchesGrid').classList.add('hidden');
+                document.getElementById('matchesEmptyState').classList.add('hidden');
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-indigo-50 text-[#4F46E5]';
+                badge.textContent = 'Consultando ESPN...';
+            }
+
+            const collected = [];
+            let respondedLeagues = 0;
+
+            await Promise.allSettled(CURATED_LEAGUES.map(async (lg) => {
+                try {
+                    const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${info.yyyymmdd}`;
+                    const data = await fetchJsonWithTimeout(url, {}, 8500);
+                    respondedLeagues++;
+                    const events = Array.isArray(data.events) ? data.events : [];
+                    events.forEach(ev => {
+                        const comp = ev.competitions?.[0];
+                        if (!comp || !Array.isArray(comp.competitors)) return;
+                        const homeComp = comp.competitors.find(c => c.homeAway === 'home');
+                        const awayComp = comp.competitors.find(c => c.homeAway === 'away');
+                        if (!homeComp || !awayComp) return;
+
+                        const state = ev.status?.type?.state || 'pre'; // pre | in | post
+                        const dt = ev.date ? new Date(ev.date) : null;
+                        const localTime = dt
+                            ? dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                            : '';
+                        const localDate = dt
+                            ? dt.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })
+                            : info.shortLabel;
+
+                        collected.push({
+                            id: String(ev.id),
+                            dayKey: info.yyyymmdd,
+                            dayTitle: info.title,
+                            slug: lg.slug,
+                            league: lg.name,
+                            tier: lg.tier,
+                            category: lg.category,
+                            women: lg.women,
+                            home: homeComp.team?.shortDisplayName || homeComp.team?.displayName || 'Local',
+                            away: awayComp.team?.shortDisplayName || awayComp.team?.displayName || 'Visitante',
+                            homeLogo: sanitizeUrl(homeComp.team?.logo || ''),
+                            awayLogo: sanitizeUrl(awayComp.team?.logo || ''),
+                            homeScore: homeComp.score != null && homeComp.score !== '' ? String(homeComp.score) : '',
+                            awayScore: awayComp.score != null && awayComp.score !== '' ? String(awayComp.score) : '',
+                            state,
+                            live: state === 'in',
+                            clock: ev.status?.type?.shortDetail || localTime,
+                            localTime,
+                            localDate,
+                            venue: comp.venue?.fullName || '',
+                            timestamp: dt ? dt.getTime() : 0
+                        });
+                    });
+                } catch (_) {
+                    // Silencioso para evitar errores en consola si una liga no responde o timeout
+                }
+            }));
+
+            // Orden profesional: En Vivo -> Tier 1 -> Tier 2 -> Finalizados al final -> Hora
+            collected.sort((a, b) => {
+                const rank = m => (m.state === 'in' ? 0 : (m.state === 'pre' ? 1 : 2));
+                if (rank(a) !== rank(b)) return rank(a) - rank(b);
+                if (a.tier !== b.tier) return a.tier - b.tier;
+                if (a.women !== b.women) return a.women ? 1 : -1;
+                return a.timestamp - b.timestamp;
+            });
+
+            if (respondedLeagues > 0) {
+                matchesByDay[info.yyyymmdd] = collected;
+                writeDayCache(info.yyyymmdd, collected);
+                if (!silent) {
+                    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-50 text-[#059669] border border-emerald-200';
+                    badge.textContent = `ESPN ${nowStr} · ${collected.length}`;
+                }
+                return { ok: true, count: collected.length };
+            } else {
+                matchesByDay[info.yyyymmdd] = [];
+                if (!silent) {
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-rose-50 text-[#E11D48] border border-rose-200';
+                    badge.textContent = 'Sin conexión ESPN';
+                }
+                return { ok: false, count: 0 };
+            }
+        }
+
+        // Precarga silenciosa de los demás días de la ventana de 3 días para búsqueda global instantánea
+        function prefetchRemainingDays() {
+            if (prefetchStarted) return;
+            prefetchStarted = true;
+            [0, 1, 2, 3].forEach(offset => {
+                const info = getDateInfo(offset);
+                if (!matchesByDay[info.yyyymmdd]) {
+                    loadMatchesForOffset(offset, false, true).then(() => {
+                        if (document.getElementById('matchSearchInput').value.trim().length > 0) {
+                            renderMatchesView();
+                        }
+                    });
+                }
+            });
+        }
+
+        function setCategoryFilter(filter) {
+            activeFilter = filter;
+            document.querySelectorAll('.flt-btn').forEach(btn => {
+                const isAct = btn.id === `flt-${filter}`;
+                btn.className = isAct
+                    ? 'flt-btn min-h-[36px] px-3.5 rounded-full text-xs font-semibold bg-[#0F172A] text-white transition-all whitespace-nowrap flex items-center gap-1.5'
+                    : 'flt-btn min-h-[36px] px-3.5 rounded-full text-xs font-semibold bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] hover:bg-slate-100 transition-all whitespace-nowrap flex items-center gap-1.5';
+            });
+            renderMatchesView();
+        }
+
+        function handleSearchInput() {
+            const q = document.getElementById('matchSearchInput').value.trim();
+            document.getElementById('btnClearSearch').classList.toggle('hidden', q.length === 0);
+            if (q.length >= 2) prefetchRemainingDays();
+            renderMatchesView();
+        }
+
+        function clearSearchInput() {
+            document.getElementById('matchSearchInput').value = '';
+            document.getElementById('btnClearSearch').classList.add('hidden');
+            renderMatchesView();
+        }
+
+        function renderMatchesView() {
+            const q = document.getElementById('matchSearchInput').value.trim();
+            const qLow = q.toLowerCase();
+
+            // Atajo Directo al escribir >= 3 caracteres
+            const shortcut = document.getElementById('directShortcutBanner');
+            if (q.length >= 3) {
+                shortcut.classList.remove('hidden');
+                document.getElementById('shortcutQueryLabel').textContent = q;
+            } else {
+                shortcut.classList.add('hidden');
+            }
+
+            // Si hay búsqueda activa, buscamos en toda la ventana de 3 días cargada; si no, solo en la fecha seleccionada
+            const selectedInfo = getDateInfo(selectedDayOffset);
+            let pool = [];
+            if (qLow.length >= 2) {
+                const seen = new Set();
+                [0, 1, 2, 3].forEach(off => {
+                    const key = getDateInfo(off).yyyymmdd;
+                    (matchesByDay[key] || []).forEach(m => {
+                        if (!seen.has(m.id)) {
+                            seen.add(m.id);
+                            pool.push(m);
+                        }
+                    });
+                });
+            } else {
+                pool = matchesByDay[selectedInfo.yyyymmdd] || [];
+            }
+
+            // Actualizar contador En Vivo del pool actual
+            const liveTotal = pool.filter(m => m.live).length;
+            document.getElementById('liveBadgeCount').textContent = String(liveTotal);
+
+            // Aplicar filtro de categoría y búsqueda
+            const filtered = pool.filter(m => {
+                if (activeFilter === 'live' && !m.live) return false;
+                if (activeFilter === 'tier1' && (m.tier !== 1 || m.women)) return false;
+                if (activeFilter === 'women' && !m.women) return false;
+                if (activeFilter === 'tier2' && m.tier !== 2) return false;
+
+                if (qLow) {
+                    const hay = `${m.home} ${m.away} ${m.league}`.toLowerCase();
+                    return hay.includes(qLow);
+                }
+                return true;
+            });
+
+            document.getElementById('matchesSkeleton').classList.add('hidden');
+            const grid = document.getElementById('matchesGrid');
+            const empty = document.getElementById('matchesEmptyState');
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                empty.classList.remove('hidden');
+                document.getElementById('emptyStateTitle').textContent = qLow
+                    ? `Sin coincidencias para "${q}" en las ligas curadas`
+                    : `Sin partidos programados (${selectedInfo.title} · ${selectedInfo.shortLabel})`;
+                document.getElementById('emptyStateDesc').textContent = qLow
+                    ? 'Usa el botón "Atajo Directo" arriba para abrir el analizador con IA para cualquier partido.'
+                    : 'Prueba otra fecha de la ventana de 3 días o cambia el filtro de liga.';
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            grid.innerHTML = filtered.map(m => {
+                const tierChip = m.women
+                    ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-rose-50 text-[#E11D48] border border-rose-200/70">FEMENINO · T1</span>`
+                    : m.tier === 1
+                    ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-indigo-50 text-[#4F46E5] border border-indigo-200/70">ÉLITE · T1</span>`
+                    : `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 text-[#475569]">TIER 2</span>`;
+
+                let statusBadge = '';
+                if (m.state === 'in') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-50 text-[#E11D48] border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-pulse"></span>${escapeHTML(m.clock)}</span>`;
+                } else if (m.state === 'post') {
+                    statusBadge = `<span class="font-mono text-[11px] font-semibold text-[#475569] bg-slate-100 px-2 py-0.5 rounded-md">${escapeHTML(m.clock || 'FIN')}</span>`;
+                } else {
+                    const datePrefix = qLow ? `${m.dayTitle} · ` : '';
+                    statusBadge = `<span class="font-mono text-[11px] font-medium text-[#475569]">${escapeHTML(datePrefix + m.localTime)}</span>`;
+                }
+
+                const logo = (url, name) => url
+                    ? `<img src="${escapeHTML(url)}" alt="" class="w-6 h-6 object-contain shrink-0" loading="lazy" onerror="this.style.display='none'">`
+                    : `<div class="w-6 h-6 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[10px] font-bold text-[#475569] shrink-0">${escapeHTML(name.slice(0, 2).toUpperCase())}</div>`;
+
+                const showScore = m.state === 'in' || m.state === 'post';
+
+                return `
+                    <article class="bg-white border border-[#E2E8F0] hover:border-slate-300 rounded-2xl p-4 shadow-xs flex flex-col justify-between gap-3 transition-all">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="text-xs font-bold text-[#0F172A] truncate">${escapeHTML(m.league)}</span>
+                                ${tierChip}
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="space-y-2 py-0.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    ${logo(m.homeLogo, m.home)}
+                                    <span class="text-sm font-semibold text-[#0F172A] truncate">${escapeHTML(m.home)}</span>
+                                </div>
+                                <span class="font-mono tabular text-base font-extrabold text-[#0F172A]">${showScore ? escapeHTML(m.homeScore || '0') : '—'}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    ${logo(m.awayLogo, m.away)}
+                                    <span class="text-sm font-semibold text-[#0F172A] truncate">${escapeHTML(m.away)}</span>
+                                </div>
+                                <span class="font-mono tabular text-base font-extrabold text-[#0F172A]">${showScore ? escapeHTML(m.awayScore || '0') : '—'}</span>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="openMatchInAnalyzer('${escapeHTML(m.dayKey)}', '${escapeHTML(m.id)}')" class="w-full min-h-[40px] px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-[#0F172A] text-[#0F172A] hover:text-white border border-[#E2E8F0] hover:border-[#0F172A] text-xs font-bold transition-all">
+                            Abrir Analizador →
+                        </button>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 5. CARGA DE PARTIDO EN ANALIZADOR + ESPN SUMMARY REAL
+        // =========================================================================
+        function clearMathInputs() {
+            const ids = ['inLiveMin', 'inHomeXG', 'inAwayXG', 'inHomeXGA', 'inAwayXGA', 'inHomeInjPct', 'inAwayInjPct',
+                'inHomeCorF', 'inHomeCorA', 'inAwayCorF', 'inAwayCorA', 'inHomeSotF', 'inHomeSotA', 'inAwaySotF', 'inAwaySotA',
+                'inRefName', 'inRefAvg', 'inHomeYel', 'inAwayYel', 'evOddInput'];
+            ids.forEach(id => { document.getElementById(id).value = ''; });
+            document.getElementById('inTension').value = 'normal';
+            recalculateEngine();
+        }
+
+        function resetAIReportBox() {
+            document.getElementById('aiSourcesBox').classList.add('hidden');
+            document.getElementById('aiSourcesList').innerHTML = '';
+            document.getElementById('aiReportContent').innerHTML = `
+                <div class="bg-[#F8FAFC] border border-dashed border-[#E2E8F0] rounded-xl p-5 text-center text-xs text-[#475569]">
+                    Aún no se ha ejecutado el análisis IA para este partido. Usa el botón <strong class="text-[#0F172A]">"Ejecutar Análisis Real con IA"</strong> en la cabecera.
+                </div>`;
+        }
+
+        async function openMatchInAnalyzer(dayKey, matchId) {
+            const match = (matchesByDay[dayKey] || []).find(m => m.id === matchId);
+            if (!match) return;
+
+            activeMatch = {
+                ...match,
+                liveStats: null,
+                referee: ''
+            };
+
+            prepareAnalyzerWorkspace();
+            switchTab('analyzer');
+
+            // Consultar ESPN Summary real en vivo
+            try {
+                const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${match.slug}/summary?event=${encodeURIComponent(match.id)}`;
+                const sum = await fetchJsonWithTimeout(url, {}, 8500);
+
+                // Estadio y Árbitro reales si publicados
+                const venue = sum.gameInfo?.venue?.fullName || match.venue || '';
+                const ref = sum.gameInfo?.officials?.[0]?.displayName || '';
+                if (venue) activeMatch.venue = venue;
+                if (ref) {
+                    activeMatch.referee = ref;
+                    document.getElementById('inRefName').value = ref;
+                    document.getElementById('mCardRefLabel').textContent = ref;
+                }
+
+                // Actualizar estado / marcador si cambió
+                const comp = sum.header?.competitions?.[0];
+                if (comp) {
+                    const st = comp.status?.type?.state || activeMatch.state;
+                    activeMatch.state = st;
+                    activeMatch.live = st === 'in';
+                    activeMatch.clock = comp.status?.type?.shortDetail || activeMatch.clock;
+                    const hc = comp.competitors?.find(c => c.homeAway === 'home');
+                    const ac = comp.competitors?.find(c => c.homeAway === 'away');
+                    if (hc && hc.score != null) activeMatch.homeScore = String(hc.score);
+                    if (ac && ac.score != null) activeMatch.awayScore = String(ac.score);
+                    if (activeMatch.live) {
+                        const minParsed = parseInt(String(activeMatch.clock).replace(/\D/g, ''), 10);
+                        if (minParsed >= 1 && minParsed <= 89) {
+                            document.getElementById('inLiveMin').value = String(minParsed);
+                        }
+                    }
+                }
+
+                // Estadísticas reales de boxscore ESPN (si disponibles)
+                const teams = sum.boxscore?.teams || [];
+                if (teams.length === 2) {
+                    const hTeam = teams.find(t => t.homeAway === 'home') || teams[0];
+                    const aTeam = teams.find(t => t.homeAway === 'away') || teams[1];
+                    const getVal = (t, key) => {
+                        const s = (t.statistics || []).find(x => x.name === key);
+                        return s ? String(s.displayValue) : null;
+                    };
+                    const statsObj = {
+                        poss: [getVal(hTeam, 'possessionPct'), getVal(aTeam, 'possessionPct')],
+                        sot: [getVal(hTeam, 'shotsOnTarget'), getVal(aTeam, 'shotsOnTarget')],
+                        corners: [getVal(hTeam, 'wonCorners'), getVal(aTeam, 'wonCorners')],
+                        fouls: [getVal(hTeam, 'foulsCommitted'), getVal(aTeam, 'foulsCommitted')],
+                        yellows: [getVal(hTeam, 'yellowCards'), getVal(aTeam, 'yellowCards')]
+                    };
+                    const hasAnyStat = Object.values(statsObj).some(pair => pair[0] !== null || pair[1] !== null);
+                    if (hasAnyStat) {
+                        activeMatch.liveStats = statsObj;
+                        renderEspnStatsBar(statsObj);
+                    }
+                }
+                renderAnalyzerHeader();
+                recalculateEngine();
+            } catch (_) {
+                // Si ESPN Summary no responde para ese evento, mantenemos los datos del scoreboard sin romper UI
+            }
+        }
+
+        function openDirectShortcut() {
+            const raw = document.getElementById('matchSearchInput').value.trim();
+            if (!raw) return;
+            const tier = parseInt(document.getElementById('shortcutTierChoice').value, 10) || 1;
+            loadCustomMatch(raw, tier);
+        }
+
+        function startManualMatchFromEmpty() {
+            const raw = document.getElementById('quickManualMatchInput').value.trim();
+            if (raw.length < 3) {
+                showToast('Escribe los equipos (ej. Arsenal vs Chelsea)', 'warning');
+                return;
+            }
+            loadCustomMatch(raw, 1);
+        }
+
+        function loadCustomMatch(rawText, tier) {
+            const parts = rawText.split(/\s+vs\.?\s+|\s+-\s+|\s+v\s+/i);
+            const home = (parts[0] || rawText).trim();
+            const away = (parts[1] || 'Rival por definir').trim();
+
+            activeMatch = {
+                id: 'custom_' + Date.now(),
+                dayKey: getDateInfo(0).yyyymmdd,
+                slug: '',
+                league: tier === 1 ? 'Atajo Directo · Tier 1' : 'Atajo Directo · Tier 2',
+                tier,
+                women: /women|femen|wsl|liga f|nwsl/i.test(rawText),
+                home,
+                away,
+                homeScore: '',
+                awayScore: '',
+                state: 'pre',
+                live: false,
+                clock: 'Búsqueda directa',
+                localDate: getDateInfo(0).shortLabel,
+                localTime: '',
+                venue: '',
+                referee: '',
+                liveStats: null
+            };
+            prepareAnalyzerWorkspace();
+            switchTab('analyzer');
+        }
+
+        function prepareAnalyzerWorkspace() {
+            document.getElementById('analyzerNoMatchState').classList.add('hidden');
+            document.getElementById('analyzerWorkspace').classList.remove('hidden');
+            document.getElementById('espnLiveStatsBar').classList.add('hidden');
+
+            clearMathInputs();
+            resetAIReportBox();
+
+            document.getElementById('inHomeName').value = activeMatch.home;
+            document.getElementById('inAwayName').value = activeMatch.away;
+            document.getElementById('inTier').value = String(activeMatch.tier);
+
+            renderAnalyzerHeader();
+            recalculateEngine();
+        }
+
+        function syncHeadlineFromInputs() {
+            if (!activeMatch) return;
+            activeMatch.home = document.getElementById('inHomeName').value.trim() || 'Local';
+            activeMatch.away = document.getElementById('inAwayName').value.trim() || 'Visitante';
+            activeMatch.tier = parseInt(document.getElementById('inTier').value, 10) || 1;
+            renderAnalyzerHeader();
+            recalculateEngine();
+        }
+
+        function renderAnalyzerHeader() {
+            if (!activeMatch) return;
+            document.getElementById('anLeagueBadge').textContent = activeMatch.league;
+
+            const tierBadge = document.getElementById('anTierBadge');
+            const aiChip = document.getElementById('aiModeChip');
+            if (activeMatch.tier === 1) {
+                tierBadge.textContent = activeMatch.women ? 'TIER 1 · FEMENINO PROFUNDO' : 'TIER 1 · PROFUNDO';
+                tierBadge.className = activeMatch.women
+                    ? 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-50 text-[#E11D48] border border-rose-200'
+                    : 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-indigo-50 text-[#4F46E5] border border-indigo-200/70';
+                aiChip.textContent = 'TIER 1 · ANÁLISIS PROFUNDO';
+            } else {
+                tierBadge.textContent = 'TIER 2 · RESUMEN CONCISO';
+                tierBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 text-[#475569]';
+                aiChip.textContent = 'TIER 2 · RESUMEN CONCISO';
+            }
+
+            const stBadge = document.getElementById('anStateBadge');
+            if (activeMatch.state === 'in') {
+                stBadge.textContent = `EN VIVO · ${activeMatch.clock}`;
+                stBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-50 text-[#E11D48] border border-rose-200';
+            } else if (activeMatch.state === 'post') {
+                stBadge.textContent = `FINALIZADO · ${activeMatch.clock}`;
+                stBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 text-[#475569]';
+            } else {
+                stBadge.textContent = activeMatch.localTime ? `PRE · ${activeMatch.localDate} ${activeMatch.localTime}` : 'PRE-PARTIDO';
+                stBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-[#475569]';
+            }
+
+            const showScore = activeMatch.state === 'in' || activeMatch.state === 'post';
+            document.getElementById('anMatchHeadline').textContent = showScore
+                ? `${activeMatch.home} ${activeMatch.homeScore || 0} – ${activeMatch.awayScore || 0} ${activeMatch.away}`
+                : `${activeMatch.home} vs ${activeMatch.away}`;
+
+            const metaParts = [];
+            if (activeMatch.venue) metaParts.push(`Estadio: ${activeMatch.venue}`);
+            if (activeMatch.referee) metaParts.push(`Árbitro: ${activeMatch.referee}`);
+            document.getElementById('anMetaLine').innerHTML = metaParts.map(p => `<span>${escapeHTML(p)}</span>`).join('<span class="text-slate-300">•</span>');
+        }
+
+        function renderEspnStatsBar(stats) {
+            const bar = document.getElementById('espnLiveStatsBar');
+            const grid = document.getElementById('espnStatsGrid');
+            const items = [
+                { label: 'Posesión', val: stats.poss[0] != null ? `${stats.poss[0]}% - ${stats.poss[1]}%` : '—' },
+                { label: 'Tiros Puerta', val: stats.sot[0] != null ? `${stats.sot[0]} - ${stats.sot[1]}` : '—' },
+                { label: 'Córners', val: stats.corners[0] != null ? `${stats.corners[0]} - ${stats.corners[1]}` : '—' },
+                { label: 'Faltas', val: stats.fouls[0] != null ? `${stats.fouls[0]} - ${stats.fouls[1]}` : '—' },
+                { label: 'Amarillas', val: stats.yellows[0] != null ? `${stats.yellows[0]} - ${stats.yellows[1]}` : '—' }
+            ];
+            grid.innerHTML = items.map(it => `
+                <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2 flex flex-col">
+                    <span class="text-[10px] font-semibold text-[#475569] uppercase">${escapeHTML(it.label)}</span>
+                    <span class="font-mono tabular text-xs font-bold text-[#0F172A] mt-0.5">${escapeHTML(it.val)}</span>
+                </div>
+            `).join('');
+            bar.classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // 6. MOTOR MATEMÁTICO REAL DE 4 MERCADOS (POISSON ITERATIVO PRECISO)
+        // =========================================================================
+        function poissonPMF(k, lambda) {
+            if (lambda <= 0) return k === 0 ? 1 : 0;
+            let p = Math.exp(-lambda);
+            for (let i = 1; i <= k; i++) {
+                p *= lambda / i;
+            }
+            return p;
+        }
+
+        function poissonOver(threshold, lambda) {
+            const needed = Math.floor(threshold) + 1;
+            if (needed <= 0) return 1;
+            if (lambda <= 0) return 0;
+            let cdf = 0;
+            let term = Math.exp(-lambda);
+            for (let k = 0; k < needed; k++) {
+                if (k > 0) term *= lambda / k;
+                cdf += term;
+            }
+            return Math.max(0, Math.min(1, 1 - cdf));
+        }
+
+        function readNum(id) {
+            const raw = document.getElementById(id).value.trim();
+            if (raw === '') return null;
+            const n = parseFloat(raw);
+            return Number.isFinite(n) ? n : null;
+        }
+
+        function pct(p) {
+            return `${(p * 100).toFixed(1)}%`;
+        }
+
+        function recalculateEngine() {
+            if (!activeMatch) return;
+
+            const home = activeMatch.home;
+            const away = activeMatch.away;
+            const liveMin = Math.max(0, Math.min(89, readNum('inLiveMin') || 0));
+            const remRatio = liveMin > 0 ? Math.max(0.06, (90 - liveMin) / 90) : 1.0;
+
+            const currHG = activeMatch.live ? (parseInt(activeMatch.homeScore, 10) || 0) : 0;
+            const currAG = activeMatch.live ? (parseInt(activeMatch.awayScore, 10) || 0) : 0;
+            const currCor = (activeMatch.live && activeMatch.liveStats?.corners?.[0] != null)
+                ? (parseInt(activeMatch.liveStats.corners[0], 10) || 0) + (parseInt(activeMatch.liveStats.corners[1], 10) || 0) : 0;
+            const currSot = (activeMatch.live && activeMatch.liveStats?.sot?.[0] != null)
+                ? (parseInt(activeMatch.liveStats.sot[0], 10) || 0) + (parseInt(activeMatch.liveStats.sot[1], 10) || 0) : 0;
+            const currYel = (activeMatch.live && activeMatch.liveStats?.yellows?.[0] != null)
+                ? (parseInt(activeMatch.liveStats.yellows[0], 10) || 0) + (parseInt(activeMatch.liveStats.yellows[1], 10) || 0) : 0;
+
+            const hXG = readNum('inHomeXG');
+            const aXG = readNum('inAwayXG');
+            const hXGA = readNum('inHomeXGA');
+            const aXGA = readNum('inAwayXGA');
+            const hInjPct = Math.max(0, Math.min(40, readNum('inHomeInjPct') || 0));
+            const aInjPct = Math.max(0, Math.min(40, readNum('inAwayInjPct') || 0));
+
+            const hCorF = readNum('inHomeCorF'), hCorA = readNum('inHomeCorA');
+            const aCorF = readNum('inAwayCorF'), aCorA = readNum('inAwayCorA');
+
+            const hSotF = readNum('inHomeSotF'), hSotA = readNum('inHomeSotA');
+            const aSotF = readNum('inAwaySotF'), aSotA = readNum('inAwaySotA');
+
+            const refName = document.getElementById('inRefName').value.trim();
+            const refAvg = readNum('inRefAvg');
+            const hYel = readNum('inHomeYel');
+            const aYel = readNum('inAwayYel');
+            const tension = document.getElementById('inTension').value;
+
+            const marketsList = [];
+            let activeModules = 0;
+
+            // ---------------- 1. MERCADO GOLES & 1X2 ----------------
+            if (hXG !== null && aXG !== null) {
+                activeModules++;
+                const effHXGA = hXGA !== null ? hXGA : aXG;
+                const effAXGA = aXGA !== null ? aXGA : hXG;
+
+                // Factor localía + impacto porcentual de bajas
+                const hAtkMod = 1 - (hInjPct / 100);
+                const aAtkMod = 1 - (aInjPct / 100);
+                const lamH = Math.max(0.05, ((hXG + effAXGA) / 2) * 1.08 * hAtkMod * remRatio);
+                const lamA = Math.max(0.05, ((aXG + effHXGA) / 2) * 0.94 * aAtkMod * remRatio);
+                const expGoals = currHG + currAG + lamH + lamA;
+
+                let p1 = 0, pX = 0, p2 = 0, pO15 = 0, pO25 = 0, pBTTS = 0;
+                for (let i = 0; i <= 8; i++) {
+                    const pi = poissonPMF(i, lamH);
+                    for (let j = 0; j <= 8; j++) {
+                        const prob = pi * poissonPMF(j, lamA);
+                        const fh = currHG + i, fa = currAG + j;
+                        if (fh > fa) p1 += prob;
+                        else if (fh === fa) pX += prob;
+                        else p2 += prob;
+                        if (fh + fa > 1.5) pO15 += prob;
+                        if (fh + fa > 2.5) pO25 += prob;
+                        if (fh > 0 && fa > 0) pBTTS += prob;
+                    }
+                }
+                const norm = p1 + pX + p2 || 1;
+                p1 /= norm; pX /= norm; p2 /= norm;
+                const p1X = p1 + pX, pX2 = pX + p2;
+
+                document.getElementById('mGoalsExp').textContent = `Esp: ${expGoals.toFixed(2)}`;
+                document.getElementById('m1X2Text').textContent = `${(p1*100).toFixed(0)}% / ${(pX*100).toFixed(0)}% / ${(p2*100).toFixed(0)}%`;
+                document.getElementById('barHome').style.width = `${(p1*100).toFixed(1)}%`;
+                document.getElementById('barDraw').style.width = `${(pX*100).toFixed(1)}%`;
+                document.getElementById('barAway').style.width = `${(p2*100).toFixed(1)}%`;
+                document.getElementById('mDoubleChance').textContent = `${(p1X*100).toFixed(0)}% / ${(pX2*100).toFixed(0)}%`;
+                document.getElementById('mOU15').textContent = `${pct(pO15)} / ${pct(1 - pO15)}`;
+                document.getElementById('mOU25').textContent = `${pct(pO25)} / ${pct(1 - pO25)}`;
+                document.getElementById('mBTTS').textContent = pct(pBTTS);
+
+                marketsList.push(
+                    { id: '1', cat: 'Goles & 1X2', label: `Gana ${home} (1)`, prob: p1 },
+                    { id: 'x', cat: 'Goles & 1X2', label: 'Empate (X)', prob: pX },
+                    { id: '2', cat: 'Goles & 1X2', label: `Gana ${away} (2)`, prob: p2 },
+                    { id: '1x', cat: 'Goles & 1X2', label: `${home} o Empate (1X)`, prob: p1X },
+                    { id: 'x2', cat: 'Goles & 1X2', label: `Empate o ${away} (X2)`, prob: pX2 },
+                    { id: 'o15', cat: 'Goles & 1X2', label: 'Más de 1.5 Goles', prob: pO15 },
+                    { id: 'o25', cat: 'Goles & 1X2', label: 'Más de 2.5 Goles', prob: pO25 },
+                    { id: 'u25', cat: 'Goles & 1X2', label: 'Menos de 2.5 Goles', prob: 1 - pO25 },
+                    { id: 'btts', cat: 'Goles & 1X2', label: 'Ambos Anotan (BTTS Sí)', prob: pBTTS }
+                );
+            } else {
+                document.getElementById('mGoalsExp').textContent = 'Esp: —';
+                document.getElementById('m1X2Text').textContent = '— / — / —';
+                document.getElementById('barHome').style.width = '0%';
+                document.getElementById('barDraw').style.width = '0%';
+                document.getElementById('barAway').style.width = '0%';
+                document.getElementById('mDoubleChance').textContent = '— / —';
+                document.getElementById('mOU15').textContent = '— / —';
+                document.getElementById('mOU25').textContent = '— / —';
+                document.getElementById('mBTTS').textContent = '—';
+            }
+
+            // ---------------- 2. MERCADO CÓRNERS ----------------
+            if (hCorF !== null && aCorF !== null) {
+                activeModules++;
+                const lamCorH = ((hCorF + (aCorA !== null ? aCorA : hCorF)) / 2) * 1.04 * remRatio;
+                const lamCorA = ((aCorF + (hCorA !== null ? hCorA : aCorF)) / 2) * 0.96 * remRatio;
+                const remCor = lamCorH + lamCorA;
+                const expCor = currCor + remCor;
+
+                const pC85 = poissonOver(8.5 - currCor, remCor);
+                const pC95 = poissonOver(9.5 - currCor, remCor);
+                const pC105 = poissonOver(10.5 - currCor, remCor);
+
+                document.getElementById('mCorExp').textContent = `Esp: ${expCor.toFixed(1)}`;
+                document.getElementById('mCorFav').textContent = lamCorH >= lamCorA ? home : away;
+                document.getElementById('mCor85').textContent = `${pct(pC85)} / ${pct(1 - pC85)}`;
+                document.getElementById('mCor95').textContent = `${pct(pC95)} / ${pct(1 - pC95)}`;
+                document.getElementById('mCor105').textContent = `${pct(pC105)} / ${pct(1 - pC105)}`;
+
+                marketsList.push(
+                    { id: 'c85o', cat: 'Córners', label: 'Más de 8.5 Córners', prob: pC85 },
+                    { id: 'c95o', cat: 'Córners', label: 'Más de 9.5 Córners', prob: pC95 },
+                    { id: 'c95u', cat: 'Córners', label: 'Menos de 9.5 Córners', prob: 1 - pC95 },
+                    { id: 'c105o', cat: 'Córners', label: 'Más de 10.5 Córners', prob: pC105 }
+                );
+            } else {
+                document.getElementById('mCorExp').textContent = 'Esp: —';
+                document.getElementById('mCorFav').textContent = '—';
+                document.getElementById('mCor85').textContent = '— / —';
+                document.getElementById('mCor95').textContent = '— / —';
+                document.getElementById('mCor105').textContent = '— / —';
+            }
+
+            // ---------------- 3. MERCADO TIROS A PUERTA ----------------
+            if (hSotF !== null && aSotF !== null) {
+                activeModules++;
+                const lamSotH = ((hSotF + (aSotA !== null ? aSotA : hSotF)) / 2) * (1 - hInjPct / 200) * remRatio;
+                const lamSotA = ((aSotF + (hSotA !== null ? hSotA : aSotF)) / 2) * (1 - aInjPct / 200) * remRatio;
+                const remSot = lamSotH + lamSotA;
+                const expSot = currSot + remSot;
+
+                const pS75 = poissonOver(7.5 - currSot, remSot);
+                const pS85 = poissonOver(8.5 - currSot, remSot);
+                const pS95 = poissonOver(9.5 - currSot, remSot);
+
+                document.getElementById('mSotExp').textContent = `Esp: ${expSot.toFixed(1)}`;
+                document.getElementById('mSotFav').textContent = lamSotH >= lamSotA ? home : away;
+                document.getElementById('mSot75').textContent = `${pct(pS75)} / ${pct(1 - pS75)}`;
+                document.getElementById('mSot85').textContent = `${pct(pS85)} / ${pct(1 - pS85)}`;
+                document.getElementById('mSot95').textContent = `${pct(pS95)} / ${pct(1 - pS95)}`;
+
+                marketsList.push(
+                    { id: 's75o', cat: 'Tiros a Puerta', label: 'Más de 7.5 Tiros a Puerta', prob: pS75 },
+                    { id: 's85o', cat: 'Tiros a Puerta', label: 'Más de 8.5 Tiros a Puerta', prob: pS85 },
+                    { id: 's85u', cat: 'Tiros a Puerta', label: 'Menos de 8.5 Tiros a Puerta', prob: 1 - pS85 },
+                    { id: 's95o', cat: 'Tiros a Puerta', label: 'Más de 9.5 Tiros a Puerta', prob: pS95 }
+                );
+            } else {
+                document.getElementById('mSotExp').textContent = 'Esp: —';
+                document.getElementById('mSotFav').textContent = '—';
+                document.getElementById('mSot75').textContent = '— / —';
+                document.getElementById('mSot85').textContent = '— / —';
+                document.getElementById('mSot95').textContent = '— / —';
+            }
+
+            // ---------------- 4. MERCADO TARJETAS & ÁRBITRO ----------------
+            document.getElementById('mCardRefLabel').textContent = refName || 'Sin confirmar';
+            if ((hYel !== null && aYel !== null) || refAvg !== null) {
+                activeModules++;
+                const teamsSum = (hYel !== null && aYel !== null) ? (hYel + aYel) : refAvg;
+                const refVal = refAvg !== null ? refAvg : teamsSum;
+                const tensionMult = tension === 'derby' ? 1.22 : (tension === 'high' ? 1.10 : 1.00);
+                const preCards = ((refVal * 0.45) + (teamsSum * 0.55)) * tensionMult;
+                // Mayor concentración de tarjetas en el 2T si es en vivo
+                const cardRemRatio = (liveMin >= 35 && liveMin <= 55) ? Math.max(remRatio, 0.56) : remRatio;
+                const remCards = preCards * cardRemRatio;
+                const expCards = currYel + remCards;
+
+                const pT35 = poissonOver(3.5 - currYel, remCards);
+                const pT45 = poissonOver(4.5 - currYel, remCards);
+                const pT55 = poissonOver(5.5 - currYel, remCards);
+
+                document.getElementById('mCardExp').textContent = `Esp: ${expCards.toFixed(1)}`;
+                document.getElementById('mCard35').textContent = `${pct(pT35)} / ${pct(1 - pT35)}`;
+                document.getElementById('mCard45').textContent = `${pct(pT45)} / ${pct(1 - pT45)}`;
+                document.getElementById('mCard55').textContent = `${pct(pT55)} / ${pct(1 - pT55)}`;
+
+                marketsList.push(
+                    { id: 't35o', cat: 'Tarjetas', label: 'Más de 3.5 Tarjetas', prob: pT35 },
+                    { id: 't45o', cat: 'Tarjetas', label: 'Más de 4.5 Tarjetas', prob: pT45 },
+                    { id: 't45u', cat: 'Tarjetas', label: 'Menos de 4.5 Tarjetas', prob: 1 - pT45 },
+                    { id: 't55o', cat: 'Tarjetas', label: 'Más de 5.5 Tarjetas', prob: pT55 }
+                );
+            } else {
+                document.getElementById('mCardExp').textContent = 'Esp: —';
+                document.getElementById('mCard35').textContent = '— / —';
+                document.getElementById('mCard45').textContent = '— / —';
+                document.getElementById('mCard55').textContent = '— / —';
+            }
+
+            // ---------------- ACTUALIZAR HERO Y DETECTOR DE VALOR ----------------
+            const statusDot = document.getElementById('metricsDot');
+            const statusText = document.getElementById('metricsStatusText');
+            const qBadge = document.getElementById('engineDataQualityBadge');
+            const evSel = document.getElementById('evMarketSelect');
+            const prevSelectedMarket = evSel.value;
+
+            if (activeModules === 0 || marketsList.length === 0) {
+                lastMathResult = null;
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0';
+                statusText.textContent = 'Esperando métricas reales (IA o ingreso manual)';
+                qBadge.textContent = 'Sin calcular';
+                document.getElementById('heroEmptyPrompt').classList.remove('hidden');
+                document.getElementById('heroPicksGrid').classList.add('hidden');
+                evSel.innerHTML = '<option value="">Calcula métricas primero...</option>';
+                calculateEdge();
+                return;
+            }
+
+            // Ordenar mejores opciones razonables (evitando extremos 99%+ ya cumplidos o triviales)
+            const candidates = [...marketsList].filter(m => m.prob <= 0.96).sort((a, b) => b.prob - a.prob);
+            const pick1 = candidates[0] || marketsList[0];
+            const pick2 = candidates.find(m => m.cat !== pick1.cat) || candidates[1] || pick1;
+
+            lastMathResult = { pick1, pick2, marketsList, activeModules };
+
+            statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#059669] shrink-0';
+            statusText.textContent = `Motor activo (${activeModules}/4 mercados calculados)`;
+            qBadge.textContent = `${activeModules}/4 Mercados`;
+
+            document.getElementById('heroEmptyPrompt').classList.add('hidden');
+            document.getElementById('heroPicksGrid').classList.remove('hidden');
+
+            document.getElementById('pick1Cat').textContent = `#1 · ${pick1.cat.toUpperCase()}`;
+            document.getElementById('pick1Title').textContent = pick1.label;
+            document.getElementById('pick1Prob').textContent = `${(pick1.prob * 100).toFixed(1)}%`;
+
+            document.getElementById('pick2Cat').textContent = `#2 · ${pick2.cat.toUpperCase()}`;
+            document.getElementById('pick2Title').textContent = pick2.label;
+            document.getElementById('pick2Prob').textContent = `${(pick2.prob * 100).toFixed(1)}%`;
+
+            evSel.innerHTML = marketsList.map(m =>
+                `<option value="${escapeHTML(m.id)}">${escapeHTML(m.label)} (${(m.prob * 100).toFixed(1)}%)</option>`
+            ).join('');
+            if (prevSelectedMarket && marketsList.some(m => m.id === prevSelectedMarket)) {
+                evSel.value = prevSelectedMarket;
+            } else {
+                evSel.value = pick1.id;
+            }
+            calculateEdge();
+        }
+
+        function calculateEdge() {
+            const badge = document.getElementById('evVerdictBadge');
+            const desc = document.getElementById('evExplanation');
+            if (!lastMathResult) {
+                badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-[#475569]';
+                badge.textContent = 'Opcional';
+                desc.textContent = 'Ingresa la cuota decimal de tu casa para comparar probabilidad real vs. implícita.';
+                return;
+            }
+            const id = document.getElementById('evMarketSelect').value;
+            const odd = parseFloat(document.getElementById('evOddInput').value);
+            const m = lastMathResult.marketsList.find(x => x.id === id);
+
+            if (!m || !Number.isFinite(odd) || odd <= 1.01) {
+                badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-[#475569]';
+                badge.textContent = 'Ingresa cuota';
+                desc.textContent = m ? `Probabilidad MatchLab: ${(m.prob * 100).toFixed(1)}% · Cuota justa: ${(1 / m.prob).toFixed(2)}` : '';
+                return;
+            }
+
+            const implied = 1 / odd;
+            const edge = (m.prob - implied) * 100;
+            desc.textContent = `Implícita (${odd.toFixed(2)}): ${(implied * 100).toFixed(1)}% vs MatchLab: ${(m.prob * 100).toFixed(1)}% (Cuota justa: ${(1 / m.prob).toFixed(2)})`;
+
+            if (edge >= 4.0) {
+                badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-[#059669] border border-emerald-200';
+                badge.textContent = `VALOR +${edge.toFixed(1)}%`;
+            } else if (edge <= -4.0) {
+                badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-[#E11D48] border border-rose-200';
+                badge.textContent = `TRAMPA ${edge.toFixed(1)}%`;
+            } else {
+                badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-[#D97706] border border-amber-200';
+                badge.textContent = `NEUTRO (${edge >= 0 ? '+' : ''}${edge.toFixed(1)}%)`;
+            }
+        }
+
+        // =========================================================================
+        // 7. INTEGRACIÓN GEMINI API + GOOGLE SEARCH (PROXY O LOCAL)
+        // =========================================================================
+        async function postWithBackoff(url, options, maxRetries = 3) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                    if ((res.status === 429 || res.status >= 500) && i < maxRetries - 1) {
+                        await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+                        continue;
+                    }
+                    const errBody = await res.text().catch(() => '');
+                    throw new Error(`HTTP ${res.status}${errBody ? ' — ' + errBody.slice(0, 120) : ''}`);
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+                }
+            }
+        }
+
+        // Convierte markdown seguro a HTML después de escapar todo texto crudo (100% anti-XSS)
+        function renderSafeMarkdown(rawText) {
+            const safe = escapeHTML(rawText);
+            const lines = safe.split('\n');
+            let html = '';
+            let inList = false;
+
+            const formatInline = line => line
+                .replace(/\*\*(.+?)\*\*/g, '<strong class="text-[#0F172A] font-semibold">$1</strong>')
+                .replace(/`([^`]+)`/g, '<code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded text-[#0F172A]">$1</code>');
+
+            for (const rawLine of lines) {
+                const line = rawLine.trim();
+                if (!line) {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    continue;
+                }
+                if (/^#{2,4}\s+/.test(line)) {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    const title = line.replace(/^#{2,4}\s+/, '');
+                    html += `<h4 class="font-display font-bold text-[#0F172A] text-sm mt-4 mb-1.5 pb-1 border-b border-slate-100">${formatInline(title)}</h4>`;
+                } else if (/^[-*•]\s+/.test(line)) {
+                    if (!inList) { html += '<ul class="list-disc pl-5 space-y-1.5 my-1.5 text-xs sm:text-sm">'; inList = true; }
+                    html += `<li>${formatInline(line.replace(/^[-*•]\s+/, ''))}</li>`;
+                } else {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    html += `<p class="text-xs sm:text-sm my-1.5 leading-relaxed">${formatInline(line)}</p>`;
+                }
+            }
+            if (inList) html += '</ul>';
+            return html;
+        }
+
+        function buildAIPrompts(match) {
+            const todayStr = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            const jsonSchemaInstruction = `
+Al final de tu respuesta, incluye SIEMPRE un único bloque \`\`\`json ... \`\`\` con las métricas reales investigadas en la web (usa null si un dato real no existe o la liga es menor/amateur; JAMÁS inventes números ficticios):
+\`\`\`json
+{
+  "homeXG": 1.65,
+  "awayXG": 1.20,
+  "homeXGA": 1.05,
+  "awayXGA": 1.35,
+  "homeInjuryImpactPct": 5,
+  "awayInjuryImpactPct": 12,
+  "homeCornersFor": 5.8,
+  "homeCornersAgainst": 4.1,
+  "awayCornersFor": 4.9,
+  "awayCornersAgainst": 5.2,
+  "homeSOTFor": 5.2,
+  "homeSOTAgainst": 3.5,
+  "awaySOTFor": 4.4,
+  "awaySOTAgainst": 4.8,
+  "homeYellowsAvg": 2.1,
+  "awayYellowsAvg": 2.4,
+  "refereeName": "Nombre real o null",
+  "refereeYellowsAvg": 4.7,
+  "tension": "normal"
+}
+\`\`\`
+Valores permitidos para "tension": "normal", "high" o "derby".`;
+
+            const systemPrompt = match.tier === 1
+                ? `Eres el director de analítica cuantitativa y táctica de MatchLab. Fecha actual: ${todayStr}.
+Utiliza obligatoriamente Google Search para verificar información real y actualizada antes de responder.
+Para este partido de TIER 1 (Élite), entrega un informe profundo, claro y sin relleno en español con estas secciones en Markdown (usa ###):
+### 1. Escenario Más Probable y Veredicto
+(Cuál mercado entre Goles/1X2, Córners, Tiros a Puerta o Tarjetas ofrece mayor solidez, con % estimado y explicación directa).
+### 2. Bajas Confirmadas e Impacto Real
+(Lesionados/sancionados recientes y cómo alteran ataque o defensa).
+### 3. Árbitro, Faltas y Tarjetas
+(Árbitro designado si ya se publicó, su media de amarillas y perfil de faltas de ambos equipos).
+### 4. Ritmo, Fatiga y Claves de los 4 Mercados
+(Calendario reciente, xG/xGA, volumen de córners y remates a puerta).
+### 5. Mayor Riesgo / Factor Trampa
+(Qué evento táctico concreto podría invalidar el escenario principal).
+Si tras buscar compruebas que el partido pertenece a una liga amateur o sin datos confiables, dilo con total honestidad y devuelve null en el JSON.${jsonSchemaInstruction}`
+                : `Eres el analista de MatchLab en modo TIER 2 (Ligas Secundarias). Fecha actual: ${todayStr}.
+Usa Google Search para obtener datos reales recientes y entrega un resumen conciso y directo en español (máximo 3 secciones cortas con ###):
+### 1. Lectura Rápida y Pick Más Sólido
+### 2. Bajas y Datos Clave (Goles, Córners, Tiros, Tarjetas)
+### 3. Advertencia de Varianza
+Si la liga no tiene datos públicos confiables o es amateur, indícalo con honestidad sin inventar cifras.${jsonSchemaInstruction}`;
+
+            let liveContext = 'Estado: Pre-partido.';
+            if (match.live) {
+                liveContext = `Estado: EN VIVO (${match.clock}), Marcador: ${match.home} ${match.homeScore}-${match.awayScore} ${match.away}.`;
+                if (match.liveStats) {
+                    liveContext += ` Estadísticas en vivo ESPN: Posesión ${match.liveStats.poss.join('-')}, Tiros Puerta ${match.liveStats.sot.join('-')}, Córners ${match.liveStats.corners.join('-')}, Faltas ${match.liveStats.fouls.join('-')}, Amarillas ${match.liveStats.yellows.join('-')}.`;
+                }
+            }
+
+            const userQuery = `Analiza el partido real: ${match.home} vs ${match.away}.
+Competición: ${match.league} (Nivel: Tier ${match.tier}${match.women ? ', Fútbol Femenino' : ''}).
+Fecha de referencia: ${match.localDate || todayStr}.
+${liveContext}
+${match.referee ? `Árbitro reportado por ESPN: ${match.referee}.` : ''}
+Busca en Google las últimas noticias de bajas, árbitro designado y promedios reales de temporada (xG, xGA, córners, tiros a puerta, tarjetas amarillas).`;
+
+            return { systemPrompt, userQuery };
+        }
+
+        function applyResearchedMetrics(metrics) {
+            if (!metrics || typeof metrics !== 'object') return 0;
+            let filled = 0;
+
+            const mapNum = (jsonKey, inputId) => {
+                const v = metrics[jsonKey];
+                if (typeof v === 'number' && Number.isFinite(v)) {
+                    document.getElementById(inputId).value = String(v);
+                    filled++;
+                }
+            };
+
+            mapNum('homeXG', 'inHomeXG');
+            mapNum('awayXG', 'inAwayXG');
+            mapNum('homeXGA', 'inHomeXGA');
+            mapNum('awayXGA', 'inAwayXGA');
+            mapNum('homeInjuryImpactPct', 'inHomeInjPct');
+            mapNum('awayInjuryImpactPct', 'inAwayInjPct');
+            mapNum('homeCornersFor', 'inHomeCorF');
+            mapNum('homeCornersAgainst', 'inHomeCorA');
+            mapNum('awayCornersFor', 'inAwayCorF');
+            mapNum('awayCornersAgainst', 'inAwayCorA');
+            mapNum('homeSOTFor', 'inHomeSotF');
+            mapNum('homeSOTAgainst', 'inHomeSotA');
+            mapNum('awaySOTFor', 'inAwaySotF');
+            mapNum('awaySOTAgainst', 'inAwaySotA');
+            mapNum('homeYellowsAvg', 'inHomeYel');
+            mapNum('awayYellowsAvg', 'inAwayYel');
+            mapNum('refereeYellowsAvg', 'inRefAvg');
+
+            if (typeof metrics.refereeName === 'string' && metrics.refereeName.trim() && metrics.refereeName.toLowerCase() !== 'null') {
+                document.getElementById('inRefName').value = metrics.refereeName.trim();
+                activeMatch.referee = metrics.refereeName.trim();
+                renderAnalyzerHeader();
+            }
+            if (['normal', 'high', 'derby'].includes(metrics.tension)) {
+                document.getElementById('inTension').value = metrics.tension;
+            }
+            recalculateEngine();
+            return filled;
+        }
+
+        function extractGroundingSources(candidate) {
+            const gm = candidate?.groundingMetadata;
+            if (!gm) return [];
+            const sources = [];
+            const seen = new Set();
+
+            if (Array.isArray(gm.groundingChunks)) {
+                gm.groundingChunks.forEach(chunk => {
+                    const uri = sanitizeUrl(chunk.web?.uri);
+                    const title = chunk.web?.title || uri;
+                    if (uri && !seen.has(uri)) {
+                        seen.add(uri);
+                        sources.push({ uri, title });
+                    }
+                });
+            }
+            if (Array.isArray(gm.groundingAttributions)) {
+                gm.groundingAttributions.forEach(attr => {
+                    const uri = sanitizeUrl(attr.web?.uri);
+                    const title = attr.web?.title || uri;
+                    if (uri && !seen.has(uri)) {
+                        seen.add(uri);
+                        sources.push({ uri, title });
+                    }
+                });
+            }
+            return sources;
+        }
+
+        async function runGeminiRealAnalysis() {
+            if (!activeMatch) return;
+            const conn = getActiveConnection();
+            if (conn.type === 'none') {
+                showToast('Configura tu Proxy de Apps Script o tu API Key local para usar la IA', 'warning');
+                openConnectionModal();
+                return;
+            }
+
+            const btn = document.getElementById('btnRunRealAI');
+            const loading = document.getElementById('aiLoadingState');
+            const out = document.getElementById('aiReportContent');
+            const srcBox = document.getElementById('aiSourcesBox');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            loading.classList.remove('hidden');
+            out.classList.add('hidden');
+            srcBox.classList.add('hidden');
+
+            const { systemPrompt, userQuery } = buildAIPrompts(activeMatch);
+
+            try {
+                let res;
+                if (conn.type === 'proxy') {
+                    // Content-Type text/plain evita CORS preflight OPTIONS en Google Apps Script
+                    res = await postWithBackoff(conn.value, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ systemPrompt, userQuery })
+                    });
+                } else {
+                    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(conn.value)}`;
+                    res = await postWithBackoff(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: userQuery }] }],
+                            tools: [{ google_search: {} }],
+                            systemInstruction: { parts: [{ text: systemPrompt }] }
+                        })
+                    });
+                }
+
+                const data = await res.json();
+                if (data.error) {
+                    throw new Error(typeof data.error === 'string' ? data.error : (data.error.message || 'Error de la API'));
+                }
+
+                const candidate = data.candidates?.[0];
+                const rawText = (candidate?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+                if (!rawText) throw new Error('La IA no devolvió contenido legible.');
+
+                // Extraer y aplicar bloque JSON estructurado de métricas reales
+                let displayProse = rawText;
+                const jsonMatch = rawText.match(/```json\s*([\s\S]*?)```/i);
+                let filledFields = 0;
+                if (jsonMatch) {
+                    displayProse = rawText.replace(jsonMatch[0], '').trim();
+                    try {
+                        const parsedMetrics = JSON.parse(jsonMatch[1].trim());
+                        filledFields = applyResearchedMetrics(parsedMetrics);
+                    } catch (_) {}
+                }
+
+                out.innerHTML = `<div class="space-y-1">${renderSafeMarkdown(displayProse)}</div>`;
+
+                // Mostrar fuentes reales de Google Search si están presentes
+                const sources = extractGroundingSources(candidate);
+                if (sources.length > 0) {
+                    document.getElementById('aiSourcesList').innerHTML = sources.slice(0, 8).map(s => `
+                        <a href="${escapeHTML(s.uri)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F8FAFC] hover:bg-indigo-50 border border-[#E2E8F0] hover:border-indigo-200 text-[11px] font-medium text-[#475569] hover:text-[#4F46E5] transition-colors max-w-[230px]">
+                            <span class="truncate">${escapeHTML(s.title)}</span>
+                            <span class="shrink-0">↗</span>
+                        </a>
+                    `).join('');
+                    srcBox.classList.remove('hidden');
+                }
+
+                showToast(
+                    filledFields > 0
+                        ? `Análisis completado (${filledFields} métricas reales cargadas)`
+                        : 'Análisis completado',
+                    'success'
+                );
+            } catch (err) {
+                out.innerHTML = `
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-xs text-rose-900 space-y-1.5">
+                        <div class="font-bold">No se pudo completar el análisis con IA</div>
+                        <p>${escapeHTML(err.message)}</p>
+                        <p class="text-rose-700">Verifica tu conexión en el botón <strong>Conexión</strong> de la barra superior.</p>
+                    </div>`;
+                showToast('Error al consultar la IA', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+                loading.classList.add('hidden');
+                out.classList.remove('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 8. HISTORIAL Y SEGUIMIENTO REAL (LOCALSTORAGE + CSV)
+        // =========================================================================
+        function getHistoryList() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+                const arr = JSON.parse(raw || '[]');
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function setHistoryList(list) {
+            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(list));
+            document.getElementById('navHistoryCount').textContent = String(list.length);
+        }
+
+        function saveAnalysisToHistory() {
+            if (!activeMatch || !lastMathResult) {
+                showToast('Primero ejecuta el análisis o ingresa métricas reales', 'warning');
+                return;
+            }
+            const list = getHistoryList();
+            const pick = lastMathResult.pick1;
+            const oddVal = document.getElementById('evOddInput').value.trim();
+
+            list.unshift({
+                id: Date.now(),
+                date: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit' }),
+                match: `${activeMatch.home} vs ${activeMatch.away}`,
+                league: activeMatch.league,
+                tier: activeMatch.tier,
+                market: pick.cat,
+                pick: pick.label,
+                prob: `${(pick.prob * 100).toFixed(1)}%`,
+                odd: oddVal || '—',
+                status: 'pending'
+            });
+            setHistoryList(list);
+            showToast('Análisis guardado en Historial', 'success');
+        }
+
+        function updateHistoryStatus(id, status) {
+            const updated = getHistoryList().map(item => item.id === id ? { ...item, status } : item);
+            setHistoryList(updated);
+            renderHistoryView();
+        }
+
+        function removeHistoryItem(id) {
+            const updated = getHistoryList().filter(item => item.id !== id);
+            setHistoryList(updated);
+            renderHistoryView();
+        }
+
+        function renderHistoryView() {
+            const list = getHistoryList();
+            const wins = list.filter(x => x.status === 'win').length;
+            const losses = list.filter(x => x.status === 'loss').length;
+            const resolved = wins + losses;
+
+            document.getElementById('statTotal').textContent = String(list.length);
+            document.getElementById('statWins').textContent = String(wins);
+            document.getElementById('statLosses').textContent = String(losses);
+            document.getElementById('statWinRate').textContent = resolved > 0 ? `${((wins / resolved) * 100).toFixed(1)}%` : '—';
+
+            const markets = ['Goles & 1X2', 'Córners', 'Tiros a Puerta', 'Tarjetas'];
+            document.getElementById('historyMarketStats').innerHTML = markets.map(mName => {
+                const sub = list.filter(x => x.market === mName);
+                const w = sub.filter(x => x.status === 'win').length;
+                const l = sub.filter(x => x.status === 'loss').length;
+                const rate = (w + l) > 0 ? `${((w / (w + l)) * 100).toFixed(0)}%` : '—';
+                return `
+                    <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
+                        <div class="text-[11px] font-semibold text-[#475569]">${escapeHTML(mName)}</div>
+                        <div class="font-mono tabular text-lg font-extrabold text-[#0F172A] mt-0.5">${rate}</div>
+                        <div class="font-mono text-[10px] text-[#475569]">${w}A · ${l}F</div>
+                    </div>
+                `;
+            }).join('');
+
+            const container = document.getElementById('historyItemsList');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-xs text-[#475569]">Todavía no has guardado análisis. Pulsa <strong>Guardar</strong> dentro del Analizador para llevar tu registro real.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(item => {
+                const badge = item.status === 'win'
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#059669] border border-emerald-200">ACERTADA</span>`
+                    : item.status === 'loss'
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-[#E11D48] border border-rose-200">FALLADA</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-[#475569]">PENDIENTE</span>`;
+
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]">
+                        <div class="space-y-0.5 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-mono text-[11px] text-[#475569]">${escapeHTML(item.date)}</span>
+                                <span class="text-[11px] font-semibold text-[#4F46E5]">${escapeHTML(item.market)}</span>
+                                ${badge}
+                            </div>
+                            <div class="text-sm font-bold text-[#0F172A] truncate">${escapeHTML(item.match)} <span class="text-xs font-normal text-[#475569]">(${escapeHTML(item.league)})</span></div>
+                            <div class="text-xs text-[#475569]">
+                                Pick: <strong class="text-[#0F172A]">${escapeHTML(item.pick)}</strong>
+                                · <span class="font-mono font-bold text-[#059669]">${escapeHTML(item.prob)}</span>
+                                ${item.odd && item.odd !== '—' ? `· Cuota <span class="font-mono font-semibold text-[#0F172A]">${escapeHTML(item.odd)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="updateHistoryStatus(${item.id}, 'win')" class="min-h-[36px] px-2.5 rounded-lg text-xs font-semibold bg-white border border-emerald-200 text-[#059669] hover:bg-emerald-50">Acertada</button>
+                            <button type="button" onclick="updateHistoryStatus(${item.id}, 'loss')" class="min-h-[36px] px-2.5 rounded-lg text-xs font-semibold bg-white border border-rose-200 text-[#E11D48] hover:bg-rose-50">Fallada</button>
+                            <button type="button" onclick="updateHistoryStatus(${item.id}, 'pending')" class="min-h-[36px] px-2.5 rounded-lg text-xs font-semibold bg-white border border-[#E2E8F0] text-[#475569] hover:bg-slate-100">Pend.</button>
+                            <button type="button" onclick="removeHistoryItem(${item.id})" class="min-h-[36px] px-2 rounded-lg text-xs text-slate-400 hover:text-[#E11D48]" aria-label="Eliminar">✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportHistoryCSV() {
+            const list = getHistoryList();
+            if (list.length === 0) {
+                showToast('No hay registros para exportar', 'info');
+                return;
+            }
+            const cleanCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const header = ['Fecha', 'Partido', 'Liga', 'Tier', 'Mercado', 'Pick', 'Probabilidad', 'Cuota', 'Estado'];
+            const rows = list.map(x => [x.date, x.match, x.league, `Tier ${x.tier}`, x.market, x.pick, x.prob, x.odd, x.status].map(cleanCell).join(','));
+            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `MatchLab_Historial_${getDateInfo(0).yyyymmdd}.csv`;
+            link.click();
+            showToast('Historial CSV descargado', 'success');
+        }
+
+        // =========================================================================
+        // 9. INICIALIZACIÓN
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            updateConnectionIndicator();
+            document.getElementById('navHistoryCount').textContent = String(getHistoryList().length);
+            renderDateSelector();
+            await loadMatchesForOffset(0, false);
+            renderMatchesView();
+        });
+    </script>
+</body>
+</html>
