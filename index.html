@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Fútbol Analiza — Studio de Analítica Táctica y Datos En Vivo</title>
     <meta name="description" content="Estadística avanzada de fútbol en tiempo real: tabla y contexto competitivo, racha reciente, historial H2H, probabilidades calibradas, cancha 11 vs 11 y análisis táctico IA.">
-    <meta name="theme-color" content="#F8FAFC" id="metaThemeColor">
+    <meta name="theme-color" content="#F5F5F7" id="metaThemeColor">
 
     <!-- Apple Web App / iPad Safari -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
     <meta property="og:site_name" content="Fútbol Analiza Studio">
     <meta property="og:url" content="https://futbolanaliza.studio/">
     <meta property="og:title" content="Fútbol Analiza — Analítica Táctica, 11 vs 11 y Datos En Vivo">
-    <meta property="og:description" content="Tabla de posiciones y objetivos en juego, racha de 5 partidos, H2H, probabilidades calibradas de 4 mercados y ajuste automático al 2.º tiempo.">
+    <meta property="og:description" content="58 competiciones · Tabla, objetivos en juego, racha de 5 partidos, H2H, probabilidades calibradas y ajuste automático al 2.º tiempo.">
     <meta property="og:locale" content="es_ES">
 
     <!-- Twitter / X Cards -->
@@ -26,7 +26,7 @@
     <meta name="twitter:description" content="Estadística avanzada de fútbol, contexto competitivo, cancha táctica 11 vs 11 y seguimiento en vivo.">
 
     <!-- Favicon geométrico minimalista -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230F172A'/%3E%3Cpolygon points='32,12 50,22 50,42 32,52 14,42 14,22' fill='none' stroke='%23FFFFFF' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23059669'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231D1D1F'/%3E%3Cpolygon points='32,12 50,22 50,42 32,52 14,42 14,22' fill='none' stroke='%23FFFFFF' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23059669'/%3E%3C/svg%3E">
 
     <!-- Tipografías: Inter + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,8 +40,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'sans-serif'],
+                        mono: ['"SF Mono"', '"JetBrains Mono"', 'ui-monospace', 'monospace']
                     }
                 }
             }
@@ -50,96 +50,105 @@
 
     <style>
         /* =====================================================================
-           DESIGN TOKENS — 3 TEMAS PROFESIONALES (Claro / Oscuro / Estadio)
+           DESIGN TOKENS — PALETA APPLE TITANIO (Claro / Oscuro OLED / Estadio)
            ===================================================================== */
         :root, [data-theme="light"] {
-            --bg-canvas: #F8FAFC;
+            --bg-canvas: #F5F5F7;
             --bg-card: #FFFFFF;
-            --bg-subtle: #F1F5F9;
-            --bg-hover: #E8EEF5;
-            --bg-pill: rgba(255, 255, 255, 0.88);
-            --border-hairline: #E2E8F0;
-            --border-soft: #EEF2F6;
-            --ink-primary: #0F172A;
-            --ink-secondary: #475569;
-            --ink-muted: #64748B;
-            --accent-emerald: #059669;
-            --accent-emerald-soft: rgba(5, 150, 105, 0.10);
-            --accent-emerald-border: rgba(5, 150, 105, 0.24);
-            --accent-blue: #2563EB;
-            --accent-blue-soft: rgba(37, 99, 235, 0.09);
-            --accent-gold: #B45309;
-            --accent-gold-soft: rgba(217, 119, 6, 0.10);
+            --bg-subtle: #ECECF0;
+            --bg-hover: #E2E2E8;
+            --bg-pill: rgba(255, 255, 255, 0.84);
+            --border-hairline: rgba(0, 0, 0, 0.08);
+            --border-soft: rgba(0, 0, 0, 0.05);
+            --ink-primary: #1D1D1F;
+            --ink-secondary: #424245;
+            --ink-muted: #86868B;
+            --accent-emerald: #047857;
+            --accent-emerald-soft: rgba(4, 120, 87, 0.09);
+            --accent-emerald-border: rgba(4, 120, 87, 0.22);
+            --accent-blue: #0066CC;
+            --accent-blue-soft: rgba(0, 102, 204, 0.09);
+            --accent-gold: #A16207;
+            --accent-gold-soft: rgba(161, 98, 7, 0.09);
             --accent-rose: #BE123C;
-            --accent-rose-soft: rgba(190, 18, 60, 0.09);
-            --btn-primary-bg: #0F172A;
+            --accent-rose-soft: rgba(190, 18, 60, 0.08);
+            --btn-primary-bg: #1D1D1F;
             --btn-primary-ink: #FFFFFF;
-            --btn-accent-bg: #059669;
+            --btn-accent-bg: #047857;
             --btn-accent-ink: #FFFFFF;
-            --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 12px rgba(15, 23, 42, 0.025);
-            --shadow-pill: 0 4px 18px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-            --crest-bg: #0F172A;
+            --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 6px 18px rgba(0, 0, 0, 0.025);
+            --shadow-pill: 0 6px 24px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --crest-bg: #1D1D1F;
             --crest-stroke: #FFFFFF;
+            --veil-primary: #F5F5F7;
+            --veil-secondary: #E8E8ED;
+            --veil-ink: #1D1D1F;
         }
 
         [data-theme="dark"] {
-            --bg-canvas: #0B0F17;
-            --bg-card: #131926;
-            --bg-subtle: #1A2233;
-            --bg-hover: #212C42;
-            --bg-pill: rgba(19, 25, 38, 0.88);
-            --border-hairline: rgba(255, 255, 255, 0.08);
-            --border-soft: rgba(255, 255, 255, 0.05);
-            --ink-primary: #F1F5F9;
-            --ink-secondary: #CBD5E1;
-            --ink-muted: #8B9BB4;
-            --accent-emerald: #10B981;
-            --accent-emerald-soft: rgba(16, 185, 129, 0.13);
-            --accent-emerald-border: rgba(16, 185, 129, 0.28);
-            --accent-blue: #3B82F6;
-            --accent-blue-soft: rgba(59, 130, 246, 0.14);
-            --accent-gold: #F59E0B;
-            --accent-gold-soft: rgba(245, 158, 11, 0.13);
-            --accent-rose: #FB7185;
-            --accent-rose-soft: rgba(251, 113, 133, 0.13);
-            --btn-primary-bg: #F1F5F9;
-            --btn-primary-ink: #0B0F17;
-            --btn-accent-bg: #10B981;
-            --btn-accent-ink: #042F2E;
-            --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
-            --shadow-pill: 0 8px 24px rgba(0, 0, 0, 0.42);
-            --crest-bg: #1E293B;
-            --crest-stroke: #F1F5F9;
+            --bg-canvas: #000000;
+            --bg-card: #1C1C1E;
+            --bg-subtle: #2C2C2E;
+            --bg-hover: #3A3A3C;
+            --bg-pill: rgba(28, 28, 30, 0.84);
+            --border-hairline: rgba(255, 255, 255, 0.10);
+            --border-soft: rgba(255, 255, 255, 0.06);
+            --ink-primary: #F5F5F7;
+            --ink-secondary: #D1D1D6;
+            --ink-muted: #8E8E93;
+            --accent-emerald: #30D158;
+            --accent-emerald-soft: rgba(48, 209, 88, 0.13);
+            --accent-emerald-border: rgba(48, 209, 88, 0.28);
+            --accent-blue: #0A84FF;
+            --accent-blue-soft: rgba(10, 132, 255, 0.14);
+            --accent-gold: #FFD60A;
+            --accent-gold-soft: rgba(255, 214, 10, 0.13);
+            --accent-rose: #FF453A;
+            --accent-rose-soft: rgba(255, 69, 58, 0.14);
+            --btn-primary-bg: #F5F5F7;
+            --btn-primary-ink: #000000;
+            --btn-accent-bg: #30D158;
+            --btn-accent-ink: #04200C;
+            --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.45);
+            --shadow-pill: 0 8px 28px rgba(0, 0, 0, 0.65);
+            --crest-bg: #2C2C2E;
+            --crest-stroke: #F5F5F7;
+            --veil-primary: #000000;
+            --veil-secondary: #161618;
+            --veil-ink: #F5F5F7;
         }
 
         [data-theme="stadium"] {
-            --bg-canvas: #0A1612;
-            --bg-card: #11221C;
-            --bg-subtle: #172E26;
-            --bg-hover: #1E3A30;
-            --bg-pill: rgba(17, 34, 28, 0.90);
-            --border-hairline: rgba(236, 253, 245, 0.09);
-            --border-soft: rgba(236, 253, 245, 0.055);
-            --ink-primary: #ECFDF5;
-            --ink-secondary: #B7E4D2;
-            --ink-muted: #7BB49E;
+            --bg-canvas: #0D1311;
+            --bg-card: #161F1C;
+            --bg-subtle: #202C28;
+            --bg-hover: #293833;
+            --bg-pill: rgba(22, 31, 28, 0.86);
+            --border-hairline: rgba(242, 245, 243, 0.09);
+            --border-soft: rgba(242, 245, 243, 0.055);
+            --ink-primary: #F2F5F3;
+            --ink-secondary: #C6D1CC;
+            --ink-muted: #84948E;
             --accent-emerald: #34D399;
-            --accent-emerald-soft: rgba(52, 211, 153, 0.14);
-            --accent-emerald-border: rgba(52, 211, 153, 0.30);
-            --accent-blue: #D4AF37;
-            --accent-blue-soft: rgba(212, 175, 55, 0.14);
-            --accent-gold: #E5C158;
-            --accent-gold-soft: rgba(229, 193, 88, 0.14);
-            --accent-rose: #FDA4AF;
-            --accent-rose-soft: rgba(253, 164, 175, 0.14);
-            --btn-primary-bg: #ECFDF5;
-            --btn-primary-ink: #0A1612;
+            --accent-emerald-soft: rgba(52, 211, 153, 0.13);
+            --accent-emerald-border: rgba(52, 211, 153, 0.28);
+            --accent-blue: #D4B46A;
+            --accent-blue-soft: rgba(212, 180, 106, 0.14);
+            --accent-gold: #E5C675;
+            --accent-gold-soft: rgba(229, 198, 117, 0.13);
+            --accent-rose: #FB7185;
+            --accent-rose-soft: rgba(251, 113, 133, 0.13);
+            --btn-primary-bg: #F2F5F3;
+            --btn-primary-ink: #0D1311;
             --btn-accent-bg: #34D399;
             --btn-accent-ink: #062119;
-            --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.34);
-            --shadow-pill: 0 8px 26px rgba(0, 0, 0, 0.46);
-            --crest-bg: #172E26;
-            --crest-stroke: #ECFDF5;
+            --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.42);
+            --shadow-pill: 0 8px 26px rgba(0, 0, 0, 0.55);
+            --crest-bg: #202C28;
+            --crest-stroke: #F2F5F3;
+            --veil-primary: #0D1311;
+            --veil-secondary: #17211E;
+            --veil-ink: #F2F5F3;
         }
 
         html, body {
@@ -147,7 +156,53 @@
             color: var(--ink-primary);
             -webkit-tap-highlight-color: transparent;
             scroll-behavior: smooth;
-            transition: background-color 0.22s ease, color 0.22s ease;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* =====================================================================
+           VELO LÍQUIDO (SIN RASTROS VERDES — CURVA ORGÁNICA NEUTRA)
+           ===================================================================== */
+        #liquidVeilOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            overflow: hidden;
+            will-change: transform, opacity;
+        }
+        #liquidVeilBack {
+            position: absolute;
+            inset: -12% 0 0 0;
+            will-change: transform;
+            transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #liquidVeilFront {
+            position: absolute;
+            inset: -12% 0 0 0;
+            will-change: transform;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #liquidVeilBrand {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            will-change: opacity, transform;
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #liquidVeilOverlay.veil-open #liquidVeilFront {
+            transform: translateY(-112%);
+        }
+        #liquidVeilOverlay.veil-open #liquidVeilBack {
+            transform: translateY(-112%);
+            transition-delay: 0.055s;
+        }
+        #liquidVeilOverlay.veil-open #liquidVeilBrand {
+            opacity: 0;
+            transform: translateY(-18px) scale(0.985);
         }
 
         .s-card {
@@ -163,8 +218,8 @@
             background-color: var(--bg-pill);
             border: 1px solid var(--border-hairline);
             box-shadow: var(--shadow-pill);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
         }
         .s-divider { border-color: var(--border-soft); }
         .s-border { border-color: var(--border-hairline); }
@@ -216,23 +271,54 @@
         .tactical-pitch {
             background: repeating-linear-gradient(
                 to bottom,
-                #134E2E 0px,
-                #134E2E 44px,
-                #165B36 44px,
-                #165B36 88px
+                #164A32 0px,
+                #164A32 44px,
+                #195439 44px,
+                #195439 88px
             );
-            border: 1.5px solid rgba(255, 255, 255, 0.22);
-            box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.25);
+            border: 1.5px solid rgba(255, 255, 255, 0.20);
+            box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.24);
         }
     </style>
 </head>
 <body class="min-h-screen font-sans antialiased pb-20">
 
+    <!-- =================================================================== -->
+    <!-- CORTINA DE APERTURA: VELO LÍQUIDO (SIN RASTROS VERDES)              -->
+    <!-- =================================================================== -->
+    <div id="liquidVeilOverlay" aria-hidden="true">
+        <!-- Capa Posterior (paralaje suave) -->
+        <div id="liquidVeilBack">
+            <svg class="w-full h-full" viewBox="0 0 1440 1000" preserveAspectRatio="none">
+                <path d="M0,0 L1440,0 L1440,860 C1120,970 840,780 520,890 C280,970 110,910 0,860 Z" fill="var(--veil-secondary)"/>
+            </svg>
+        </div>
+        <!-- Capa Frontal (velo líquido neutro) -->
+        <div id="liquidVeilFront">
+            <svg class="w-full h-full" viewBox="0 0 1440 1000" preserveAspectRatio="none">
+                <path d="M0,0 L1440,0 L1440,840 C1160,760 880,950 560,845 C310,765 130,890 0,840 Z" fill="var(--veil-primary)"/>
+            </svg>
+        </div>
+        <!-- Emblema Editorial Centrado -->
+        <div id="liquidVeilBrand">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm" style="background-color:var(--crest-bg)">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="var(--crest-stroke)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+                    <polygon points="12 2.5 20.2 7.25 20.2 16.75 12 21.5 3.8 16.75 3.8 7.25"/>
+                    <circle cx="12" cy="12" r="2.3" fill="var(--crest-stroke)" stroke="none"/>
+                </svg>
+            </div>
+            <div class="text-center leading-none">
+                <div class="text-base sm:text-lg font-bold tracking-tight" style="color:var(--veil-ink)">Fútbol Analiza</div>
+                <div class="font-mono text-[9px] font-semibold tracking-[0.28em] uppercase opacity-55 mt-1.5" style="color:var(--veil-ink)">STUDIO</div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notifications -->
     <div id="toastStack" class="fixed bottom-5 right-4 sm:right-6 z-50 flex flex-col gap-2 max-w-[90vw] sm:max-w-xs pointer-events-none"></div>
 
     <!-- =================================================================== -->
-    <!-- BARRA DE NAVEGACIÓN FLOTANTE SPLIT-PILL (ESTILO STUDIO MINIMALISTA) -->
+    <!-- BARRA DE NAVEGACIÓN FLOTANTE SPLIT-PILL (ESTILO APPLE)              -->
     <!-- =================================================================== -->
     <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3 pb-2 pointer-events-none">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
@@ -242,7 +328,7 @@
                 <span class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="background-color:var(--crest-bg)">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="var(--crest-stroke)" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
                         <polygon points="12 2.5 20.2 7.25 20.2 16.75 12 21.5 3.8 16.75 3.8 7.25"/>
-                        <circle cx="12" cy="12" r="2.6" fill="var(--accent-emerald)" stroke="none"/>
+                        <circle cx="12" cy="12" r="2.5" fill="var(--accent-emerald)" stroke="none"/>
                     </svg>
                 </span>
                 <span class="flex flex-col text-left leading-none">
@@ -282,14 +368,14 @@
     <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-3">
 
         <!-- =============================================================== -->
-        <!-- VISTA 1: PARTIDOS (CARTELERA CURADA + BUSCADOR + ATAJO)         -->
+        <!-- VISTA 1: PARTIDOS (58 LIGAS LATAM + MUNDO + CACHÉ PERSISTENTE)  -->
         <!-- =============================================================== -->
         <section id="view-partidos" class="space-y-4">
-            <div class="s-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="s-card rounded-[22px] p-4 sm:p-5 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div>
                         <h1 class="text-lg sm:text-xl font-bold tracking-tight s-ink">Cartelera y Analítica</h1>
-                        <p class="text-xs s-muted mt-0.5">28 competiciones internacionales · Tabla, racha reciente, H2H, 11 vs 11 y modelo táctico.</p>
+                        <p class="text-xs s-muted mt-0.5">58 competiciones de Latinoamérica, Europa y Mundo · Tabla, racha, H2H, 11 vs 11 e IA.</p>
                     </div>
                     <div class="flex items-center gap-2 self-start sm:self-auto">
                         <span id="boardSyncBadge" class="px-2.5 py-1 rounded-full font-mono text-[11px] font-medium s-subtle s-muted">Sincronizando...</span>
@@ -311,15 +397,17 @@
                         id="searchInput"
                         oninput="onSearchChange()"
                         onfocus="prefetchAllWindowDays()"
-                        placeholder="Buscar equipo, liga o escribe un cruce (ej. Real Madrid vs Barcelona)..."
+                        placeholder="Buscar equipo, liga o escribe un cruce (ej. Boca vs River, Real Madrid vs Barcelona)..."
                         class="w-full min-h-[44px] pl-10 pr-10 rounded-xl s-subtle text-sm font-medium s-ink placeholder:opacity-60 focus:outline-none focus:ring-2 focus:ring-emerald-500/35 transition-all"
                     >
                     <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full s-card text-xs font-semibold s-muted flex items-center justify-center" aria-label="Limpiar búsqueda">✕</button>
                 </div>
 
-                <!-- Filtros por Categoría -->
+                <!-- Filtros por Región y Categoría -->
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                     <button type="button" id="cat-todas" onclick="setCategory('todas')" class="cat-pill min-h-[34px] px-3.5 rounded-full text-xs font-semibold s-btn-primary whitespace-nowrap transition-all">Todas</button>
+                    <button type="button" id="cat-latam" onclick="setCategory('latam')" class="cat-pill min-h-[34px] px-3.5 rounded-full text-xs font-semibold s-subtle s-sec whitespace-nowrap transition-all">Latinoamérica</button>
+                    <button type="button" id="cat-europa" onclick="setCategory('europa')" class="cat-pill min-h-[34px] px-3.5 rounded-full text-xs font-semibold s-subtle s-sec whitespace-nowrap transition-all">Europa y Mundo</button>
                     <button type="button" id="cat-tier1" onclick="setCategory('tier1')" class="cat-pill min-h-[34px] px-3.5 rounded-full text-xs font-semibold s-subtle s-sec whitespace-nowrap transition-all">Tier 1</button>
                     <button type="button" id="cat-femenino" onclick="setCategory('femenino')" class="cat-pill min-h-[34px] px-3.5 rounded-full text-xs font-semibold s-subtle s-sec whitespace-nowrap transition-all">Femenino</button>
                     <button type="button" id="cat-tier2" onclick="setCategory('tier2')" class="cat-pill min-h-[34px] px-3.5 rounded-full text-xs font-semibold s-subtle s-sec whitespace-nowrap transition-all">Tier 2</button>
@@ -327,7 +415,7 @@
             </div>
 
             <!-- Tarjeta Atajo Directo -->
-            <div id="directShortcutCard" class="hidden s-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-color:var(--accent-emerald-border)">
+            <div id="directShortcutCard" class="hidden s-card rounded-[20px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-color:var(--accent-emerald-border)">
                 <div class="space-y-1 min-w-0">
                     <div class="flex items-center gap-2">
                         <span id="shortcutTag" class="px-2 py-0.5 rounded-md s-chip-emerald font-mono text-[10px] font-semibold uppercase tracking-wide">Atajo Directo</span>
@@ -349,17 +437,17 @@
 
             <!-- Skeleton -->
             <div id="boardSkeleton" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                <div class="s-card rounded-2xl p-4 space-y-3 animate-pulse">
+                <div class="s-card rounded-[20px] p-4 space-y-3 animate-pulse">
                     <div class="flex justify-between"><div class="h-3 s-subtle rounded w-28"></div><div class="h-3 s-subtle rounded w-14"></div></div>
                     <div class="space-y-2.5 pt-1"><div class="h-5 s-subtle rounded w-3/4"></div><div class="h-5 s-subtle rounded w-2/3"></div></div>
                     <div class="h-9 s-subtle rounded-xl w-full"></div>
                 </div>
-                <div class="s-card rounded-2xl p-4 space-y-3 animate-pulse">
+                <div class="s-card rounded-[20px] p-4 space-y-3 animate-pulse">
                     <div class="flex justify-between"><div class="h-3 s-subtle rounded w-24"></div><div class="h-3 s-subtle rounded w-14"></div></div>
                     <div class="space-y-2.5 pt-1"><div class="h-5 s-subtle rounded w-2/3"></div><div class="h-5 s-subtle rounded w-3/4"></div></div>
                     <div class="h-9 s-subtle rounded-xl w-full"></div>
                 </div>
-                <div class="s-card rounded-2xl p-4 space-y-3 animate-pulse hidden lg:block">
+                <div class="s-card rounded-[20px] p-4 space-y-3 animate-pulse hidden lg:block">
                     <div class="flex justify-between"><div class="h-3 s-subtle rounded w-32"></div><div class="h-3 s-subtle rounded w-14"></div></div>
                     <div class="space-y-2.5 pt-1"><div class="h-5 s-subtle rounded w-3/4"></div><div class="h-5 s-subtle rounded w-1/2"></div></div>
                     <div class="h-9 s-subtle rounded-xl w-full"></div>
@@ -367,27 +455,27 @@
             </div>
 
             <!-- Estado Vacío -->
-            <div id="boardEmpty" class="hidden s-card rounded-2xl p-8 text-center space-y-3">
+            <div id="boardEmpty" class="hidden s-card rounded-[22px] p-8 text-center space-y-3">
                 <h2 id="boardEmptyTitle" class="text-sm sm:text-base font-bold s-ink">Sin partidos en esta fecha</h2>
-                <p id="boardEmptyDesc" class="text-xs sm:text-sm s-muted max-w-md mx-auto">Cambia de día o categoría, o escribe un cruce en el buscador para analizarlo directamente.</p>
+                <p id="boardEmptyDesc" class="text-xs sm:text-sm s-muted max-w-md mx-auto">Cambia de día o filtro, o escribe un cruce en el buscador para analizarlo directamente.</p>
                 <button type="button" onclick="refreshScoreboardDay()" class="min-h-[38px] px-4 rounded-xl s-btn-primary text-xs font-semibold">Recargar cartelera</button>
             </div>
 
-            <!-- Grid de Partidos -->
-            <div id="matchesGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+            <!-- Contenedor de Partidos Agrupados por Competición -->
+            <div id="matchesContainer" class="hidden space-y-5"></div>
         </section>
 
         <!-- =============================================================== -->
         <!-- VISTA 2: PARTIDOS EN VIVO                                       -->
         <!-- =============================================================== -->
         <section id="view-envivo" class="hidden space-y-4">
-            <div class="s-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="s-card rounded-[22px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         <h1 class="text-lg sm:text-xl font-bold tracking-tight s-ink">Partidos En Vivo</h1>
                     </div>
-                    <p class="text-xs s-muted mt-0.5">Sincronización cada 25 segundos con transición automática al análisis de 2.º tiempo.</p>
+                    <p class="text-xs s-muted mt-0.5">Sincronización en vivo con disparo automático del pronóstico del 2.º tiempo al acabar el 1.er tiempo.</p>
                 </div>
                 <button type="button" onclick="refreshLiveBoard()" class="min-h-[38px] px-4 rounded-xl s-subtle text-xs font-semibold s-ink flex items-center gap-1.5 self-start sm:self-auto">
                     <svg id="liveBoardRefreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -395,7 +483,7 @@
                 </button>
             </div>
 
-            <div id="liveMatchesEmpty" class="hidden s-card rounded-2xl p-10 text-center space-y-3">
+            <div id="liveMatchesEmpty" class="hidden s-card rounded-[22px] p-10 text-center space-y-3">
                 <h2 class="text-sm sm:text-base font-bold s-ink">No hay partidos en juego ahora mismo</h2>
                 <p class="text-xs sm:text-sm s-muted max-w-md mx-auto">Revisa la cartelera de hoy y los próximos 3 días para consultar tabla, racha, 11 vs 11 y previa IA.</p>
                 <button type="button" onclick="switchMainView('partidos')" class="min-h-[40px] px-4 rounded-xl s-btn-primary text-xs font-semibold">Explorar Partidos</button>
@@ -405,12 +493,12 @@
         </section>
 
         <!-- =============================================================== -->
-        <!-- VISTA 3: CENTRO DE PARTIDO (4 PESTAÑAS LIMPIAS Y SIN REDUNDANCIA)-->
+        <!-- VISTA 3: CENTRO DE PARTIDO (5 PESTAÑAS APPLE BENTO)             -->
         <!-- =============================================================== -->
         <section id="view-match" class="hidden space-y-4">
 
             <!-- Cabecera Editorial del Partido -->
-            <div class="s-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="s-card rounded-[22px] p-4 sm:p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b s-divider">
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="closeMatchCenter()" class="min-h-[34px] px-3 rounded-lg s-subtle text-xs font-semibold s-ink flex items-center gap-1 hover:opacity-80">
@@ -435,7 +523,7 @@
                     </div>
                 </div>
 
-                <!-- Marcador Principal + Racha Compacta en Cabecera -->
+                <!-- Marcador Principal + Racha Compacta -->
                 <div class="grid grid-cols-11 items-center gap-2 py-1">
                     <!-- Local -->
                     <div class="col-span-4 flex flex-col items-center sm:items-end text-center sm:text-right gap-1.5 min-w-0">
@@ -472,76 +560,23 @@
                 <!-- Metadatos (Estadio y Árbitro) -->
                 <div id="mcMetaInfo" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs s-muted pt-2 border-t s-divider"></div>
 
-                <!-- 4 Sub-Pestañas Limpias -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1">
-                    <button type="button" id="stab-resumen" onclick="switchSubTab('resumen')" class="stab-btn min-h-[40px] px-3 rounded-xl text-xs font-semibold s-btn-primary transition-all">Resumen e IA</button>
-                    <button type="button" id="stab-probs" onclick="switchSubTab('probs')" class="stab-btn min-h-[40px] px-3 rounded-xl text-xs font-semibold s-subtle s-sec transition-all">Probabilidades</button>
+                <!-- 5 Sub-Pestañas Limpias y Bien Organizadas -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1">
+                    <button type="button" id="stab-ia" onclick="switchSubTab('ia')" class="stab-btn min-h-[40px] px-3 rounded-xl text-xs font-semibold s-btn-primary transition-all">Análisis IA</button>
+                    <button type="button" id="stab-contexto" onclick="switchSubTab('contexto')" class="stab-btn min-h-[40px] px-3 rounded-xl text-xs font-semibold s-subtle s-sec transition-all">Contexto</button>
+                    <button type="button" id="stab-probs" onclick="switchSubTab('probs')" class="stab-btn min-h-[40px] px-3 rounded-xl text-xs font-semibold s-subtle s-sec transition-all">Mercados</button>
                     <button type="button" id="stab-lineups" onclick="switchSubTab('lineups')" class="stab-btn min-h-[40px] px-3 rounded-xl text-xs font-semibold s-subtle s-sec transition-all">11 vs 11</button>
-                    <button type="button" id="stab-live" onclick="switchSubTab('live')" class="stab-btn min-h-[40px] px-3 rounded-xl text-xs font-semibold s-subtle s-sec transition-all">En Vivo y Datos</button>
+                    <button type="button" id="stab-live" onclick="switchSubTab('live')" class="stab-btn min-h-[40px] px-3 rounded-xl text-xs font-semibold s-subtle s-sec transition-all col-span-2 sm:col-span-1">En Vivo</button>
                 </div>
             </div>
 
             <!-- =========================================================== -->
-            <!-- PESTAÑA 1: RESUMEN E IA (TABLA + RACHA 5 + H2H + IA)        -->
+            <!-- PESTAÑA 1: ANÁLISIS IA (PREVIA + 2.º TIEMPO ESTRICTO)        -->
             <!-- =========================================================== -->
-            <div id="panel-resumen" class="space-y-4">
-
-                <!-- Bloque 1: Tabla y Contexto Competitivo -->
-                <div class="s-card rounded-2xl p-4 sm:p-5 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b s-divider pb-3">
-                        <div>
-                            <h2 class="text-sm sm:text-base font-bold s-ink">Tabla y Contexto Competitivo</h2>
-                            <p id="stakesSubtitle" class="text-[11px] s-muted">Posición actual, diferencia de gol y objetivo en juego.</p>
-                        </div>
-                        <span id="stakesInstanceBadge" class="px-2.5 py-1 rounded-full font-mono text-[10px] font-semibold s-subtle s-sec">Temporada regular</span>
-                    </div>
-
-                    <div id="stakesContent" class="space-y-4">
-                        <div class="py-4 text-center text-xs s-muted">Consultando clasificación oficial y objetivos del torneo...</div>
-                    </div>
-                </div>
-
-                <!-- Bloque 2: Racha Reciente (Últimos 5 Resultados) + Historial H2H -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <!-- Racha Reciente -->
-                    <div class="s-card rounded-2xl p-4 sm:p-5 space-y-4">
-                        <div class="flex items-center justify-between border-b s-divider pb-2.5">
-                            <div>
-                                <h2 class="text-sm sm:text-base font-bold s-ink">Racha reciente (Últimos 5)</h2>
-                                <p class="text-[11px] s-muted">Resultados oficiales recientes · Toca una ficha para ver rival y fecha.</p>
-                            </div>
-                        </div>
-
-                        <div id="formContent" class="space-y-3.5">
-                            <div class="py-4 text-center text-xs s-muted">Obteniendo últimos 5 resultados oficiales...</div>
-                        </div>
-
-                        <div id="formTooltipBox" class="hidden rounded-xl s-subtle px-3.5 py-2 text-xs s-ink flex items-center justify-between gap-2">
-                            <span id="formTooltipText" class="font-medium"></span>
-                            <button type="button" onclick="document.getElementById('formTooltipBox').classList.add('hidden')" class="s-muted text-xs font-bold px-1">✕</button>
-                        </div>
-                    </div>
-
-                    <!-- Historial Directo (H2H) -->
-                    <div class="s-card rounded-2xl p-4 sm:p-5 space-y-4">
-                        <div class="flex items-center justify-between border-b s-divider pb-2.5">
-                            <div>
-                                <h2 class="text-sm sm:text-base font-bold s-ink">Historial Directo (H2H)</h2>
-                                <p class="text-[11px] s-muted">Enfrentamientos previos entre ambos clubes.</p>
-                            </div>
-                            <span id="h2hSummaryPill" class="hidden font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full s-subtle s-ink">—</span>
-                        </div>
-
-                        <div id="h2hContent" class="space-y-2.5">
-                            <div class="py-4 text-center text-xs s-muted">Buscando cruces previos entre ambos equipos...</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bloque 3: Motor de Análisis Táctico IA (Previa y 2.º Tiempo Sereno) -->
-                <div class="s-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div id="panel-ia" class="space-y-4">
+                <div class="s-card rounded-[22px] p-4 sm:p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b s-divider pb-3">
-                        <!-- Segmented Control Refinado: Previa | 2.º Tiempo -->
+                        <!-- Segmented Control iOS: Previa | 2.º Tiempo -->
                         <div class="inline-flex s-subtle rounded-xl p-1 gap-1" role="tablist" aria-label="Fase de análisis IA">
                             <button type="button" id="phaseBtn-previa" onclick="selectAIPhase('previa', false)" class="min-h-[34px] px-4 rounded-lg text-xs font-semibold s-card s-ink transition-all">Previa</button>
                             <button type="button" id="phaseBtn-2t" onclick="selectAIPhase('2t', false)" class="min-h-[34px] px-4 rounded-lg text-xs font-semibold s-muted transition-all">2.º Tiempo</button>
@@ -555,16 +590,16 @@
                         </div>
                     </div>
 
-                    <!-- Aviso Sereno y Tranquilo para 2.º Tiempo (nunca rojo alarmante) -->
+                    <!-- Aviso Sereno y Tranquilo para 2.º Tiempo (Regla estricta: solo al acabar 1T) -->
                     <div id="calm2TNotice" class="hidden rounded-xl s-subtle px-4 py-3.5 flex items-start gap-3">
-                        <span id="calm2TIcon" class="w-7 h-7 rounded-lg s-card flex items-center justify-center s-muted shrink-0 mt-0.5">
+                        <span class="w-7 h-7 rounded-lg s-card flex items-center justify-center s-muted shrink-0 mt-0.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
                         </span>
                         <div class="flex-1 min-w-0 space-y-1">
                             <div id="calm2TTitle" class="text-xs font-semibold s-ink">Ajuste de 2.º tiempo en espera</div>
                             <p id="calm2TText" class="text-xs s-muted leading-relaxed"></p>
                         </div>
-                        <button type="button" id="calm2TActionBtn" onclick="selectAIPhase('2t', true)" class="hidden min-h-[34px] px-3.5 rounded-lg s-btn-accent text-[11px] font-semibold shrink-0 self-center">
+                        <button type="button" id="calm2TActionBtn" onclick="selectAIPhase('2t', false)" class="hidden min-h-[34px] px-3.5 rounded-lg s-btn-accent text-[11px] font-semibold shrink-0 self-center">
                             Ver 2.º Tiempo
                         </button>
                     </div>
@@ -632,7 +667,7 @@
                             </div>
                         </div>
 
-                        <!-- Riesgo Principal (sobrio) -->
+                        <!-- Riesgo Principal -->
                         <div class="s-chip-gold rounded-xl px-4 py-3 text-xs leading-relaxed">
                             <strong class="font-semibold">Factor de riesgo:</strong> <span id="resRiesgo"></span>
                         </div>
@@ -679,10 +714,65 @@
             </div>
 
             <!-- =========================================================== -->
-            <!-- PESTAÑA 2: PROBABILIDADES (MODELO POISSON MINIMALISTA)      -->
+            <!-- PESTAÑA 2: CONTEXTO (TABLA + RACHA 5 + HISTORIAL H2H)       -->
+            <!-- =========================================================== -->
+            <div id="panel-contexto" class="hidden space-y-4">
+                <!-- Tabla y Contexto Competitivo -->
+                <div class="s-card rounded-[22px] p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b s-divider pb-3">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold s-ink">Tabla y Contexto Competitivo</h2>
+                            <p id="stakesSubtitle" class="text-[11px] s-muted">Posición actual, diferencia de gol y objetivo en juego.</p>
+                        </div>
+                        <span id="stakesInstanceBadge" class="px-2.5 py-1 rounded-full font-mono text-[10px] font-semibold s-subtle s-sec">Temporada regular</span>
+                    </div>
+
+                    <div id="stakesContent" class="space-y-4">
+                        <div class="py-4 text-center text-xs s-muted">Consultando clasificación oficial y objetivos del torneo...</div>
+                    </div>
+                </div>
+
+                <!-- Racha Reciente (Últimos 5) + Historial H2H -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="s-card rounded-[22px] p-4 sm:p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b s-divider pb-2.5">
+                            <div>
+                                <h2 class="text-sm sm:text-base font-bold s-ink">Racha reciente (Últimos 5)</h2>
+                                <p class="text-[11px] s-muted">Resultados oficiales · Toca una ficha para ver rival y fecha.</p>
+                            </div>
+                        </div>
+
+                        <div id="formContent" class="space-y-3.5">
+                            <div class="py-4 text-center text-xs s-muted">Obteniendo últimos 5 resultados oficiales...</div>
+                        </div>
+
+                        <div id="formTooltipBox" class="hidden rounded-xl s-subtle px-3.5 py-2 text-xs s-ink flex items-center justify-between gap-2">
+                            <span id="formTooltipText" class="font-medium"></span>
+                            <button type="button" onclick="document.getElementById('formTooltipBox').classList.add('hidden')" class="s-muted text-xs font-bold px-1">✕</button>
+                        </div>
+                    </div>
+
+                    <div class="s-card rounded-[22px] p-4 sm:p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b s-divider pb-2.5">
+                            <div>
+                                <h2 class="text-sm sm:text-base font-bold s-ink">Historial Directo (H2H)</h2>
+                                <p class="text-[11px] s-muted">Enfrentamientos previos entre ambos clubes.</p>
+                            </div>
+                            <span id="h2hSummaryPill" class="hidden font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full s-subtle s-ink">—</span>
+                        </div>
+
+                        <div id="h2hContent" class="space-y-2.5">
+                            <div class="py-4 text-center text-xs s-muted">Buscando cruces previos entre ambos equipos...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================================================== -->
+            <!-- PESTAÑA 3: MERCADOS (MODELO POISSON CALIBRADO)              -->
             <!-- =========================================================== -->
             <div id="panel-probs" class="hidden space-y-4">
-                <div class="s-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="s-card rounded-[22px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div>
                         <h2 class="text-sm sm:text-base font-bold s-ink">Modelo Cuantitativo · 4 Mercados</h2>
                         <p class="text-xs s-muted">Calibrado por tabla, contexto competitivo, racha reciente, H2H y telemetría de últimos encuentros.</p>
@@ -692,11 +782,9 @@
                     </span>
                 </div>
 
-                <!-- 4 Tarjetas de Mercados (Barras limpias + porcentajes tabulares) -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
                     <!-- 1. Goles & 1X2 -->
-                    <div class="s-card rounded-2xl p-5 space-y-4">
+                    <div class="s-card rounded-[22px] p-5 space-y-4">
                         <div class="flex items-center justify-between border-b s-divider pb-2.5">
                             <h3 class="text-sm font-bold s-ink">Goles y Resultado (1X2)</h3>
                             <span id="modGoalsExp" class="font-mono tabular text-xs font-semibold px-2.5 py-0.5 rounded-md s-chip-emerald">Esp: —</span>
@@ -734,7 +822,7 @@
                     </div>
 
                     <!-- 2. Córners -->
-                    <div class="s-card rounded-2xl p-5 space-y-4">
+                    <div class="s-card rounded-[22px] p-5 space-y-4">
                         <div class="flex items-center justify-between border-b s-divider pb-2.5">
                             <h3 class="text-sm font-bold s-ink">Córners</h3>
                             <span id="modCorExp" class="font-mono tabular text-xs font-semibold px-2.5 py-0.5 rounded-md s-chip-blue">Proy: —</span>
@@ -747,7 +835,7 @@
                     </div>
 
                     <!-- 3. Tiros a Puerta -->
-                    <div class="s-card rounded-2xl p-5 space-y-4">
+                    <div class="s-card rounded-[22px] p-5 space-y-4">
                         <div class="flex items-center justify-between border-b s-divider pb-2.5">
                             <h3 class="text-sm font-bold s-ink">Tiros a Puerta</h3>
                             <span id="modSotExp" class="font-mono tabular text-xs font-semibold px-2.5 py-0.5 rounded-md s-chip-emerald">Proy: —</span>
@@ -760,7 +848,7 @@
                     </div>
 
                     <!-- 4. Tarjetas y Árbitro -->
-                    <div class="s-card rounded-2xl p-5 space-y-4">
+                    <div class="s-card rounded-[22px] p-5 space-y-4">
                         <div class="flex items-center justify-between border-b s-divider pb-2.5">
                             <h3 class="text-sm font-bold s-ink">Tarjetas y Árbitro</h3>
                             <span id="modCardExp" class="font-mono tabular text-xs font-semibold px-2.5 py-0.5 rounded-md s-chip-gold">Proy: —</span>
@@ -780,7 +868,7 @@
                 </div>
 
                 <!-- Simulador Manual Colapsable -->
-                <details class="s-card rounded-2xl group">
+                <details class="s-card rounded-[22px] group">
                     <summary class="px-5 py-4 flex items-center justify-between cursor-pointer select-none">
                         <div>
                             <span class="text-xs sm:text-sm font-bold s-ink">Simulador de Parámetros</span>
@@ -831,10 +919,10 @@
             </div>
 
             <!-- =========================================================== -->
-            <!-- PESTAÑA 3: 11 VS 11 Y RENDIMIENTO DE JUGADORES              -->
+            <!-- PESTAÑA 4: 11 VS 11 Y RENDIMIENTO DE JUGADORES              -->
             <!-- =========================================================== -->
             <div id="panel-lineups" class="hidden space-y-4">
-                <div class="s-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="s-card rounded-[22px] p-4 sm:p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 class="text-sm sm:text-base font-bold s-ink">Cancha Táctica · 11 vs 11</h2>
@@ -856,27 +944,22 @@
                             <rect x="35" y="150" width="30" height="7.5" fill="none" stroke="white" stroke-width="0.55"/>
                         </svg>
 
-                        <!-- Etiqueta formación Local -->
                         <div id="pitchHomeLabel" class="relative z-10 flex items-center justify-between text-[10px] font-mono text-white/85 px-1 pb-1"></div>
-                        <!-- Local (mitad superior) -->
                         <div id="pitchHomeHalf" class="relative z-10 flex flex-col justify-around gap-3 py-2 min-h-[235px]">
                             <div class="text-center text-xs text-white/75 my-auto">Obteniendo alineación local...</div>
                         </div>
 
-                        <!-- Visitante (mitad inferior) -->
                         <div id="pitchAwayHalf" class="relative z-10 flex flex-col-reverse justify-around gap-3 py-2 min-h-[235px]">
                             <div class="text-center text-xs text-white/75 my-auto">Obteniendo alineación visitante...</div>
                         </div>
-                        <!-- Etiqueta formación Visitante -->
                         <div id="pitchAwayLabel" class="relative z-10 flex items-center justify-between text-[10px] font-mono text-white/85 px-1 pt-1"></div>
                     </div>
 
-                    <!-- Suplentes -->
                     <div id="benchGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1"></div>
                 </div>
 
                 <!-- Tabla Filtrable de Rendimiento de Jugadores -->
-                <div class="s-card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="s-card rounded-[22px] p-4 sm:p-5 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b s-divider pb-3">
                         <div>
                             <h3 class="text-sm sm:text-base font-bold s-ink">Rendimiento por Jugador</h3>
@@ -920,12 +1003,11 @@
             </div>
 
             <!-- =========================================================== -->
-            <!-- PESTAÑA 4: EN VIVO Y DATOS (BARRAS + CRONOLOGÍA)            -->
+            <!-- PESTAÑA 5: EN VIVO Y DATOS (BARRAS + CRONOLOGÍA)            -->
             <!-- =========================================================== -->
             <div id="panel-live" class="hidden space-y-4">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                    <!-- Barras Comparativas (7 cols) -->
-                    <div class="lg:col-span-7 s-card rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="lg:col-span-7 s-card rounded-[22px] p-4 sm:p-5 space-y-4">
                         <div class="flex items-center justify-between border-b s-divider pb-3">
                             <div>
                                 <h2 id="statsPanelTitle" class="text-sm sm:text-base font-bold s-ink">Comparativa de Equipos</h2>
@@ -936,8 +1018,7 @@
                         <div id="statsBarsBox" class="space-y-4"></div>
                     </div>
 
-                    <!-- Cronología (5 cols) -->
-                    <div class="lg:col-span-5 s-card rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="lg:col-span-5 s-card rounded-[22px] p-4 sm:p-5 space-y-3">
                         <div class="flex items-center justify-between border-b s-divider pb-2.5">
                             <h3 class="text-sm sm:text-base font-bold s-ink">Cronología</h3>
                             <span id="timelineCount" class="font-mono text-[11px] s-muted">0 eventos</span>
@@ -953,25 +1034,25 @@
         <!-- =============================================================== -->
         <section id="view-revision" class="hidden space-y-4">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="s-card rounded-2xl p-4">
+                <div class="s-card rounded-[20px] p-4">
                     <div class="text-[11px] font-medium uppercase tracking-wider s-muted">Registrados</div>
                     <div id="revStatTotal" class="font-mono tabular text-2xl sm:text-3xl font-bold s-ink mt-1">0</div>
                 </div>
-                <div class="s-card rounded-2xl p-4">
+                <div class="s-card rounded-[20px] p-4">
                     <div class="text-[11px] font-medium uppercase tracking-wider s-muted">Verificados</div>
                     <div id="revStatVerified" class="font-mono tabular text-2xl sm:text-3xl font-bold s-ink mt-1">0</div>
                 </div>
-                <div class="s-card rounded-2xl p-4">
+                <div class="s-card rounded-[20px] p-4">
                     <div class="text-[11px] font-medium uppercase tracking-wider s-emerald">Acertados</div>
                     <div id="revStatHits" class="font-mono tabular text-2xl sm:text-3xl font-bold s-emerald mt-1">0</div>
                 </div>
-                <div class="s-card rounded-2xl p-4">
+                <div class="s-card rounded-[20px] p-4">
                     <div class="text-[11px] font-medium uppercase tracking-wider s-emerald">Efectividad</div>
                     <div id="revStatRate" class="font-mono tabular text-2xl sm:text-3xl font-bold s-emerald mt-1">—</div>
                 </div>
             </div>
 
-            <div class="s-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="s-card rounded-[22px] p-4 sm:p-5 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b s-divider pb-3.5">
                     <div>
                         <h1 class="text-base sm:text-lg font-bold s-ink">Historial de Revisión</h1>
@@ -994,70 +1075,131 @@
 
     <script>
         // =========================================================================
-        // 1. CONFIGURACIÓN DE PRODUCCIÓN Y 28 LIGAS CURADAS
+        // 1. CONFIGURACIÓN CONTROLABLE DE LA CORTINA "VELO LÍQUIDO"
+        // =========================================================================
+        const INTRO_CONFIG = {
+            enabled: true,
+            holdMs: 520,       // Pausa breve mostrando el emblema antes de deslizar el velo
+            cleanupMs: 1650    // Tiempo total tras el cual se retira del DOM
+        };
+
+        function runLiquidVeilIntro() {
+            const overlay = document.getElementById('liquidVeilOverlay');
+            if (!overlay) return;
+            if (!INTRO_CONFIG.enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                overlay.remove();
+                return;
+            }
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    overlay.classList.add('veil-open');
+                    setTimeout(() => overlay.remove(), INTRO_CONFIG.cleanupMs);
+                }, INTRO_CONFIG.holdMs);
+            });
+        }
+
+        // =========================================================================
+        // 2. ENDPOINT SEGURO (SIN CLAVES EXPUESTAS) Y 58 COMPETICIONES CURADAS
         // =========================================================================
         const PROXY_URL = 'https://script.google.com/macros/s/AKfycbwyHkrWMki7gIfMRhThEaY9FGtFy_g0Dv8wprldqheTmvktE8kxRXcwgn40WPhBkKmY/exec';
 
+        // Wave 1 (24 ligas principales) carga inmediato; Wave 2 (34 ligas) completa segundos después
         const CURATED_LEAGUES = [
-            // Tier 1 Masculino (15)
-            { slug: 'eng.1', name: 'Premier League', tier: 'tier1' },
-            { slug: 'esp.1', name: 'LaLiga', tier: 'tier1' },
-            { slug: 'ita.1', name: 'Serie A', tier: 'tier1' },
-            { slug: 'ger.1', name: 'Bundesliga', tier: 'tier1' },
-            { slug: 'fra.1', name: 'Ligue 1', tier: 'tier1' },
-            { slug: 'uefa.champions', name: 'UEFA Champions League', tier: 'tier1', isCup: true },
-            { slug: 'uefa.europa', name: 'UEFA Europa League', tier: 'tier1', isCup: true },
-            { slug: 'conmebol.libertadores', name: 'Copa Libertadores', tier: 'tier1', isCup: true },
-            { slug: 'conmebol.sudamericana', name: 'Copa Sudamericana', tier: 'tier1', isCup: true },
-            { slug: 'bra.1', name: 'Brasileirão', tier: 'tier1' },
-            { slug: 'arg.1', name: 'Liga Profesional Argentina', tier: 'tier1' },
-            { slug: 'mex.1', name: 'Liga MX', tier: 'tier1' },
-            { slug: 'usa.1', name: 'MLS', tier: 'tier1' },
-            { slug: 'por.1', name: 'Primeira Liga', tier: 'tier1' },
-            { slug: 'ned.1', name: 'Eredivisie', tier: 'tier1' },
-            // Tier 1 Femenino (5)
-            { slug: 'eng.w.1', name: 'WSL Inglaterra', tier: 'femenino' },
-            { slug: 'esp.w.1', name: 'Liga F España', tier: 'femenino' },
-            { slug: 'usa.nwsl', name: 'NWSL', tier: 'femenino' },
-            { slug: 'uefa.wchampions', name: "UEFA Women's Champions League", tier: 'femenino', isCup: true },
-            { slug: 'ger.w.1', name: 'Frauen-Bundesliga', tier: 'femenino' },
-            // Tier 2 (8)
-            { slug: 'per.1', name: 'Liga 1 Perú', tier: 'tier2' },
-            { slug: 'col.1', name: 'Liga BetPlay Colombia', tier: 'tier2' },
-            { slug: 'chi.1', name: 'Primera División Chile', tier: 'tier2' },
-            { slug: 'ecu.1', name: 'LigaPro Ecuador', tier: 'tier2' },
-            { slug: 'eng.2', name: 'Championship', tier: 'tier2', isSecondDiv: true },
-            { slug: 'esp.2', name: 'Segunda División España', tier: 'tier2', isSecondDiv: true },
-            { slug: 'esp.copa_del_rey', name: 'Copa del Rey', tier: 'tier2', isCup: true },
-            { slug: 'eng.fa', name: 'FA Cup', tier: 'tier2', isCup: true }
+            // --- LATINOAMÉRICA TIER 1 & COPAS CONTINENTALES (14) ---
+            { slug: 'conmebol.libertadores', name: 'Copa Libertadores', tier: 'tier1', region: 'latam', isCup: true, wave: 1 },
+            { slug: 'conmebol.sudamericana', name: 'Copa Sudamericana', tier: 'tier1', region: 'latam', isCup: true, wave: 1 },
+            { slug: 'conmebol.recopa', name: 'Recopa Sudamericana', tier: 'tier1', region: 'latam', isCup: true, wave: 2 },
+            { slug: 'fifa.worldq.conmebol', name: 'Eliminatorias CONMEBOL', tier: 'tier1', region: 'latam', isCup: true, wave: 1 },
+            { slug: 'bra.1', name: 'Brasileirão Serie A', tier: 'tier1', region: 'latam', wave: 1 },
+            { slug: 'arg.1', name: 'Liga Profesional Argentina', tier: 'tier1', region: 'latam', wave: 1 },
+            { slug: 'mex.1', name: 'Liga MX', tier: 'tier1', region: 'latam', wave: 1 },
+            { slug: 'usa.1', name: 'MLS', tier: 'tier1', region: 'latam', wave: 1 },
+            { slug: 'concacaf.champions', name: 'Concacaf Champions Cup', tier: 'tier1', region: 'latam', isCup: true, wave: 2 },
+            { slug: 'concacaf.leagues.cup', name: 'Leagues Cup', tier: 'tier1', region: 'latam', isCup: true, wave: 2 },
+            { slug: 'fifa.worldq.concacaf', name: 'Eliminatorias Concacaf', tier: 'tier1', region: 'latam', isCup: true, wave: 2 },
+            { slug: 'bra.copa_do_brasil', name: 'Copa do Brasil', tier: 'tier1', region: 'latam', isCup: true, wave: 2 },
+            { slug: 'arg.copa', name: 'Copa Argentina', tier: 'tier1', region: 'latam', isCup: true, wave: 2 },
+            { slug: 'mex.w.1', name: 'Liga MX Femenil', tier: 'femenino', region: 'latam', wave: 2 },
+
+            // --- LATINOAMÉRICA TIER 2 (11) ---
+            { slug: 'per.1', name: 'Liga 1 Perú', tier: 'tier2', region: 'latam', wave: 1 },
+            { slug: 'col.1', name: 'Liga BetPlay Colombia', tier: 'tier2', region: 'latam', wave: 1 },
+            { slug: 'chi.1', name: 'Primera División Chile', tier: 'tier2', region: 'latam', wave: 1 },
+            { slug: 'ecu.1', name: 'LigaPro Ecuador', tier: 'tier2', region: 'latam', wave: 1 },
+            { slug: 'uru.1', name: 'Primera División Uruguay', tier: 'tier2', region: 'latam', wave: 2 },
+            { slug: 'par.1', name: 'División de Honor Paraguay', tier: 'tier2', region: 'latam', wave: 2 },
+            { slug: 'bol.1', name: 'División Profesional Bolivia', tier: 'tier2', region: 'latam', wave: 2 },
+            { slug: 'ven.1', name: 'Liga FUTVE Venezuela', tier: 'tier2', region: 'latam', wave: 2 },
+            { slug: 'bra.2', name: 'Brasileirão Serie B', tier: 'tier2', region: 'latam', isSecondDiv: true, wave: 2 },
+            { slug: 'crc.1', name: 'Primera División Costa Rica', tier: 'tier2', region: 'latam', wave: 2 },
+            { slug: 'gua.1', name: 'Liga Nacional Guatemala', tier: 'tier2', region: 'latam', wave: 2 },
+            { slug: 'hon.1', name: 'Liga Nacional Honduras', tier: 'tier2', region: 'latam', wave: 2 },
+
+            // --- EUROPA Y MUNDO TIER 1 (20) ---
+            { slug: 'eng.1', name: 'Premier League', tier: 'tier1', region: 'europa', wave: 1 },
+            { slug: 'esp.1', name: 'LaLiga', tier: 'tier1', region: 'europa', wave: 1 },
+            { slug: 'ita.1', name: 'Serie A', tier: 'tier1', region: 'europa', wave: 1 },
+            { slug: 'ger.1', name: 'Bundesliga', tier: 'tier1', region: 'europa', wave: 1 },
+            { slug: 'fra.1', name: 'Ligue 1', tier: 'tier1', region: 'europa', wave: 1 },
+            { slug: 'uefa.champions', name: 'UEFA Champions League', tier: 'tier1', region: 'europa', isCup: true, wave: 1 },
+            { slug: 'uefa.europa', name: 'UEFA Europa League', tier: 'tier1', region: 'europa', isCup: true, wave: 1 },
+            { slug: 'uefa.europa.conf', name: 'UEFA Conference League', tier: 'tier1', region: 'europa', isCup: true, wave: 2 },
+            { slug: 'uefa.nations', name: 'UEFA Nations League', tier: 'tier1', region: 'europa', isCup: true, wave: 2 },
+            { slug: 'fifa.worldq.uefa', name: 'Eliminatorias UEFA', tier: 'tier1', region: 'europa', isCup: true, wave: 2 },
+            { slug: 'por.1', name: 'Primeira Liga Portugal', tier: 'tier1', region: 'europa', wave: 1 },
+            { slug: 'ned.1', name: 'Eredivisie', tier: 'tier1', region: 'europa', wave: 1 },
+            { slug: 'bel.1', name: 'Pro League Bélgica', tier: 'tier1', region: 'europa', wave: 2 },
+            { slug: 'tur.1', name: 'Süper Lig Turquía', tier: 'tier1', region: 'europa', wave: 2 },
+            { slug: 'sco.1', name: 'Scottish Premiership', tier: 'tier1', region: 'europa', wave: 2 },
+            { slug: 'sau.1', name: 'Saudi Pro League', tier: 'tier1', region: 'europa', wave: 2 },
+            { slug: 'jpn.1', name: 'J1 League Japón', tier: 'tier1', region: 'europa', wave: 2 },
+            { slug: 'fifa.friendly', name: 'Amistosos Internacionales', tier: 'tier1', region: 'europa', isCup: true, wave: 2 },
+
+            // --- FEMENINO INTERNACIONAL (5) ---
+            { slug: 'eng.w.1', name: 'WSL Inglaterra', tier: 'femenino', region: 'europa', wave: 1 },
+            { slug: 'esp.w.1', name: 'Liga F España', tier: 'femenino', region: 'europa', wave: 1 },
+            { slug: 'usa.nwsl', name: 'NWSL', tier: 'femenino', region: 'latam', wave: 1 },
+            { slug: 'uefa.wchampions', name: "UEFA Women's Champions League", tier: 'femenino', region: 'europa', isCup: true, wave: 2 },
+            { slug: 'ger.w.1', name: 'Frauen-Bundesliga', tier: 'femenino', region: 'europa', wave: 2 },
+
+            // --- EUROPA TIER 2 Y COPAS DOMÉSTICAS (8) ---
+            { slug: 'eng.2', name: 'Championship', tier: 'tier2', region: 'europa', isSecondDiv: true, wave: 1 },
+            { slug: 'esp.2', name: 'LaLiga Hypermotion', tier: 'tier2', region: 'europa', isSecondDiv: true, wave: 2 },
+            { slug: 'ita.2', name: 'Serie B Italia', tier: 'tier2', region: 'europa', isSecondDiv: true, wave: 2 },
+            { slug: 'ger.2', name: '2. Bundesliga', tier: 'tier2', region: 'europa', isSecondDiv: true, wave: 2 },
+            { slug: 'esp.copa_del_rey', name: 'Copa del Rey', tier: 'tier2', region: 'europa', isCup: true, wave: 2 },
+            { slug: 'eng.fa', name: 'FA Cup', tier: 'tier2', region: 'europa', isCup: true, wave: 2 },
+            { slug: 'eng.league_cup', name: 'EFL Carabao Cup', tier: 'tier2', region: 'europa', isCup: true, wave: 2 },
+            { slug: 'ita.coppa_italia', name: 'Coppa Italia', tier: 'tier2', region: 'europa', isCup: true, wave: 2 }
         ];
 
         const STORAGE_KEYS = {
             THEME: 'fa_studio_theme',
-            BOARD_PREFIX: 'fa_studio_board_',
-            STANDINGS_PREFIX: 'fa_studio_standings_',
-            RECENT_PREFIX: 'fa_studio_recent_',
-            REVISION: 'fa_studio_revision',
-            AUTO2T: 'fa_studio_auto2t'
+            BOARD_PREFIX: 'fa_studio_board_v4_',
+            STANDINGS_PREFIX: 'fa_studio_standings_v4_',
+            RECENT_PREFIX: 'fa_studio_recent_v4_',
+            AI_CACHE_PREFIX: 'fa_studio_ai_v4_',
+            REVISION: 'fa_studio_revision_v4',
+            AUTO2T: 'fa_studio_auto2t_v4'
         };
 
         const THEMES = [
             {
                 id: 'light',
-                label: 'Claro',
-                metaColor: '#F8FAFC',
+                label: 'Titanio Claro',
+                metaColor: '#F5F5F7',
                 svg: '<svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>'
             },
             {
                 id: 'dark',
-                label: 'Oscuro',
-                metaColor: '#0B0F17',
+                label: 'OLED Oscuro',
+                metaColor: '#000000',
                 svg: '<svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>'
             },
             {
                 id: 'stadium',
                 label: 'Estadio',
-                metaColor: '#0A1612',
+                metaColor: '#0D1311',
                 svg: '<svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="12" y1="5" x2="12" y2="19"/><circle cx="12" cy="12" r="2.5"/></svg>'
             }
         ];
@@ -1071,15 +1213,16 @@
         let matchesByDay = {};
         let prefetchedAll = false;
         let activeMatch = null;
-        let activeSubTab = 'resumen';
+        let activeSubTab = 'ia';
         let activeAIPhase = 'previa';
         let aiCacheInSession = {};
         let lastModelResult = null;
         let liveTimer = null;
+        let currentPollMs = 25000;
         let shortcutTarget = null;
 
         // =========================================================================
-        // 2. SISTEMA DE 3 TEMAS (Claro / Oscuro / Estadio)
+        // 3. SISTEMA DE 3 TEMAS APPLE
         // =========================================================================
         function applyTheme(themeId) {
             const found = THEMES.find(t => t.id === themeId) || THEMES[0];
@@ -1100,7 +1243,7 @@
         }
 
         // =========================================================================
-        // 3. UTILIDADES Y FORMATO
+        // 4. UTILIDADES, SANITIZACIÓN Y PERSISTENCIA SEGURA
         // =========================================================================
         function escapeHTML(val) {
             return String(val ?? '')
@@ -1125,9 +1268,9 @@
             const stack = document.getElementById('toastStack');
             const el = document.createElement('div');
             const tones = {
-                success: 'bg-emerald-700 text-white border-emerald-600/40',
-                warning: 'bg-amber-700 text-white border-amber-600/40',
-                neutral: 'bg-slate-900 text-white border-slate-700/60'
+                success: 'bg-emerald-800 text-white border-emerald-600/40',
+                warning: 'bg-amber-800 text-white border-amber-600/40',
+                neutral: 'bg-neutral-900 text-white border-neutral-700/60'
             };
             el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl text-xs font-medium shadow-lg border transition-all duration-300 translate-y-2 opacity-0 ${tones[tone] || tones.neutral}`;
             el.textContent = message;
@@ -1136,7 +1279,7 @@
             setTimeout(() => {
                 el.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => el.remove(), 300);
-            }, 2800);
+            }, 2600);
         }
 
         function copyTextSafe(text) {
@@ -1165,7 +1308,7 @@
             return { offset, yyyymmdd: `${y}${m}${day}`, label: labels[String(offset)] || shortDate, shortDate };
         }
 
-        async function fetchJSON(url, options = {}, timeoutMs = 10000) {
+        async function fetchJSON(url, options = {}, timeoutMs = 9500) {
             const ctrl = new AbortController();
             const timer = setTimeout(() => ctrl.abort(), timeoutMs);
             try {
@@ -1185,13 +1328,12 @@
             return `<span class="${sizeCls} rounded-full s-subtle inline-flex items-center justify-center font-mono text-[10px] font-semibold s-muted shrink-0">${initials}</span>`;
         }
 
-        function tierTagHTML(tier) {
-            if (tier === 'femenino') return `<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-semibold s-chip-emerald">FEM</span>`;
-            if (tier === 'tier1') return `<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-semibold s-subtle s-sec">T1</span>`;
-            return `<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-medium s-subtle s-muted">T2</span>`;
+        function regionTagHTML(region) {
+            return region === 'latam'
+                ? `<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-semibold s-chip-emerald">LATAM</span>`
+                : `<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-medium s-subtle s-muted">INTL</span>`;
         }
 
-        // Lee un puntaje de ESPN ya sea primitivo ("2") o estructurado ({ value: 2, displayValue: "2" })
         function parseESPNScore(raw) {
             if (raw == null) return null;
             if (typeof raw === 'object') {
@@ -1203,8 +1345,33 @@
             return Number.isFinite(n) ? n : null;
         }
 
+        // Persistencia local de pronósticos generados (6h previa / 3h 2T)
+        function readPersistentAI(matchId, phase) {
+            const memKey = `${matchId}_${phase}`;
+            if (aiCacheInSession[memKey]) return aiCacheInSession[memKey];
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.AI_CACHE_PREFIX + memKey);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                const ttl = phase === '2t' ? 3 * 60 * 60 * 1000 : 6 * 60 * 60 * 1000;
+                if (Date.now() - (parsed.savedAt || 0) < ttl && parsed.resp?.data?.analysis) {
+                    aiCacheInSession[memKey] = parsed.resp;
+                    return parsed.resp;
+                }
+            } catch (_) {}
+            return null;
+        }
+
+        function writePersistentAI(matchId, phase, resp) {
+            const memKey = `${matchId}_${phase}`;
+            aiCacheInSession[memKey] = resp;
+            try {
+                localStorage.setItem(STORAGE_KEYS.AI_CACHE_PREFIX + memKey, JSON.stringify({ savedAt: Date.now(), resp }));
+            } catch (_) {}
+        }
+
         // =========================================================================
-        // 4. NAVEGACIÓN Y DEEP LINKS (#match=leagueSlug:eventId)
+        // 5. NAVEGACIÓN Y DEEP LINKS (#match=leagueSlug:eventId)
         // =========================================================================
         function navigateHome() {
             stopLivePolling();
@@ -1232,6 +1399,7 @@
                     : 'flex-1 sm:flex-none min-h-[38px] px-3 sm:px-4 rounded-full text-xs sm:text-[13px] font-semibold transition-all s-sec hover:opacity-80 flex items-center justify-center gap-1.5';
             });
 
+            if (view === 'partidos') renderScoreboard();
             if (view === 'envivo') renderLiveBoard();
             if (view === 'revision') renderRevisionView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1268,9 +1436,9 @@
             if (found) {
                 openMatchCenter(found);
             } else {
-                const lg = CURATED_LEAGUES.find(l => l.slug === slug) || { slug, name: 'Partido Internacional', tier: 'tier1' };
+                const lg = CURATED_LEAGUES.find(l => l.slug === slug) || { slug, name: 'Partido Internacional', tier: 'tier1', region: 'europa' };
                 openMatchCenter({
-                    id: eventId, slug: lg.slug, league: lg.name, tier: lg.tier,
+                    id: eventId, slug: lg.slug, league: lg.name, tier: lg.tier, region: lg.region,
                     home: 'Cargando...', away: 'Cargando...', homeLogo: '', awayLogo: '',
                     homeScore: '', awayScore: '', state: 'pre', live: false, clock: '',
                     period: 0, localTime: '', localDate: getDateMeta(0).shortDate, venue: '', timestamp: Date.now()
@@ -1279,7 +1447,7 @@
         }
 
         // =========================================================================
-        // 5. CARTELERA CURADA ESPN (Ayer a +3 Días + Caché 90s / 10m)
+        // 6. CARTELERA EN 2 OLAS (58 LIGAS LATAM + MUNDO + PERSISTENCIA)
         // =========================================================================
         function renderDateTabs() {
             const container = document.getElementById('dateTabsContainer');
@@ -1319,35 +1487,19 @@
             showToast('Partidos en vivo actualizados', 'success');
         }
 
-        async function fetchScoreboardDay(offset, force = false, silent = false) {
-            const meta = getDateMeta(offset);
-            const badge = document.getElementById('boardSyncBadge');
+        function sortMatchesList(list) {
+            const tierRank = { tier1: 0, femenino: 1, tier2: 2 };
+            const stateRank = m => (m.state === 'in' ? 0 : m.state === 'pre' ? 1 : 2);
+            return list.sort((a, b) => {
+                if (stateRank(a) !== stateRank(b)) return stateRank(a) - stateRank(b);
+                if (tierRank[a.tier] !== tierRank[b.tier]) return tierRank[a.tier] - tierRank[b.tier];
+                return a.timestamp - b.timestamp;
+            });
+        }
 
-            if (!force) {
-                try {
-                    const cachedRaw = sessionStorage.getItem(STORAGE_KEYS.BOARD_PREFIX + meta.yyyymmdd);
-                    if (cachedRaw) {
-                        const cached = JSON.parse(cachedRaw);
-                        const ttl = offset === 0 ? 90 * 1000 : 10 * 60 * 1000;
-                        if (Date.now() - cached.ts < ttl && Array.isArray(cached.matches)) {
-                            matchesByDay[meta.yyyymmdd] = cached.matches;
-                            updateLiveCounter();
-                            if (!silent) badge.textContent = `${cached.matches.length} partidos`;
-                            return;
-                        }
-                    }
-                } catch (_) {}
-            }
-
-            if (!silent) {
-                document.getElementById('boardSkeleton').classList.remove('hidden');
-                document.getElementById('matchesGrid').classList.add('hidden');
-                document.getElementById('boardEmpty').classList.add('hidden');
-                badge.textContent = 'Sincronizando...';
-            }
-
-            const collected = [];
-            await Promise.allSettled(CURATED_LEAGUES.map(async lg => {
+        async function fetchLeagueGroup(leagues, meta) {
+            const items = [];
+            await Promise.allSettled(leagues.map(async lg => {
                 try {
                     const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${meta.yyyymmdd}`;
                     const data = await fetchJSON(url, {}, 8500);
@@ -1360,13 +1512,14 @@
                         const state = ev.status?.type?.state || 'pre';
                         const dt = ev.date ? new Date(ev.date) : null;
                         const noteTxt = (comp.notes || []).map(n => n.headline || n.text || '').filter(Boolean).join(' · ');
-                        collected.push({
+                        items.push({
                             id: String(ev.id),
                             dayKey: meta.yyyymmdd,
                             dayLabel: meta.label,
                             slug: lg.slug,
                             league: lg.name,
                             tier: lg.tier,
+                            region: lg.region || 'europa',
                             isCup: Boolean(lg.isCup),
                             isSecondDiv: Boolean(lg.isSecondDiv),
                             roundNote: noteTxt || ev.season?.slug || '',
@@ -1393,24 +1546,73 @@
                     });
                 } catch (_) {}
             }));
+            return items;
+        }
 
-            const tierRank = { tier1: 0, femenino: 1, tier2: 2 };
-            const stateRank = m => (m.state === 'in' ? 0 : m.state === 'pre' ? 1 : 2);
-            collected.sort((a, b) => {
-                if (stateRank(a) !== stateRank(b)) return stateRank(a) - stateRank(b);
-                if (tierRank[a.tier] !== tierRank[b.tier]) return tierRank[a.tier] - tierRank[b.tier];
-                return a.timestamp - b.timestamp;
-            });
+        async function fetchScoreboardDay(offset, force = false, silent = false) {
+            const meta = getDateMeta(offset);
+            const badge = document.getElementById('boardSyncBadge');
 
-            matchesByDay[meta.yyyymmdd] = collected;
+            // Stale-while-revalidate en localStorage
+            let hadCached = false;
             try {
-                sessionStorage.setItem(STORAGE_KEYS.BOARD_PREFIX + meta.yyyymmdd, JSON.stringify({ ts: Date.now(), matches: collected }));
+                const cachedRaw = localStorage.getItem(STORAGE_KEYS.BOARD_PREFIX + meta.yyyymmdd);
+                if (cachedRaw) {
+                    const cached = JSON.parse(cachedRaw);
+                    const ttl = offset === 0 ? 90 * 1000 : 12 * 60 * 1000;
+                    if (Array.isArray(cached.matches) && cached.matches.length) {
+                        matchesByDay[meta.yyyymmdd] = cached.matches;
+                        updateLiveCounter();
+                        hadCached = true;
+                        if (!force && Date.now() - cached.ts < ttl) {
+                            if (!silent) badge.textContent = `${cached.matches.length} partidos`;
+                            return;
+                        }
+                        if (!silent && currentMainView === 'partidos' && selectedDayOffset === offset) {
+                            renderScoreboard();
+                        }
+                    }
+                }
+            } catch (_) {}
+
+            if (!silent && !hadCached) {
+                document.getElementById('boardSkeleton').classList.remove('hidden');
+                document.getElementById('matchesContainer').classList.add('hidden');
+                document.getElementById('boardEmpty').classList.add('hidden');
+                badge.textContent = 'Sincronizando...';
+            }
+
+            // Ola 1: 24 competiciones principales
+            const wave1 = CURATED_LEAGUES.filter(l => l.wave === 1);
+            const wave2 = CURATED_LEAGUES.filter(l => l.wave !== 1);
+
+            const res1 = await fetchLeagueGroup(wave1, meta);
+            const map1 = new Map();
+            res1.forEach(m => map1.set(m.id, m));
+            const list1 = sortMatchesList(Array.from(map1.values()));
+            matchesByDay[meta.yyyymmdd] = list1;
+            updateLiveCounter();
+
+            if (!silent && currentMainView === 'partidos' && selectedDayOffset === offset && list1.length) {
+                renderScoreboard();
+                badge.textContent = `${list1.length} partidos · ampliando...`;
+            }
+
+            // Ola 2: 34 competiciones adicionales de Latinoamérica, Europa y copas
+            const res2 = await fetchLeagueGroup(wave2, meta);
+            res2.forEach(m => map1.set(m.id, m));
+            const fullList = sortMatchesList(Array.from(map1.values()));
+            matchesByDay[meta.yyyymmdd] = fullList;
+
+            try {
+                localStorage.setItem(STORAGE_KEYS.BOARD_PREFIX + meta.yyyymmdd, JSON.stringify({ ts: Date.now(), matches: fullList }));
             } catch (_) {}
 
             updateLiveCounter();
             if (!silent) {
                 const hhmm = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                badge.textContent = `${collected.length} partidos · ${hhmm}`;
+                badge.textContent = `${fullList.length} partidos · ${hhmm}`;
+                if (currentMainView === 'partidos' && selectedDayOffset === offset) renderScoreboard();
             }
         }
 
@@ -1474,14 +1676,23 @@
                 ? `<span class="px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold s-subtle s-muted">${escapeHTML(m.clock || 'FIN')}</span>`
                 : `<span class="font-mono tabular text-[11px] font-medium s-muted">${escapeHTML((showDayTag ? m.dayLabel + ' · ' : '') + (m.localTime || m.localDate))}</span>`;
 
+            // Indicador discreto si ya tiene análisis IA guardado
+            const saved2T = readPersistentAI(m.id, '2t');
+            const savedPre = readPersistentAI(m.id, 'previa');
+            const savedObj = saved2T || savedPre;
+            const savedProb = savedObj?.data?.analysis?.probabilidadEstimada;
+            const savedPill = savedProb
+                ? `<span class="px-2 py-0.5 rounded-md font-mono tabular text-[10px] font-semibold s-chip-emerald">IA ${saved2T ? '2T' : ''} · ${escapeHTML(savedProb)}%</span>`
+                : '';
+
             const ctaText = m.state === 'in' ? 'Abrir Centro En Vivo →' : (m.state === 'post' ? 'Datos y Revisión →' : 'Analizar Partido →');
 
             return `
-                <article class="s-card rounded-2xl p-4 flex flex-col justify-between gap-3.5 transition-transform duration-150 active:scale-[0.99]">
+                <article class="s-card rounded-[20px] p-4 flex flex-col justify-between gap-3.5 transition-transform duration-150 active:scale-[0.99]">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="text-xs font-semibold s-ink truncate">${escapeHTML(m.league)}</span>
-                            ${tierTagHTML(m.tier)}
+                            ${regionTagHTML(m.region)}
                         </div>
                         ${statusEl}
                     </div>
@@ -1503,9 +1714,12 @@
                         </div>
                     </div>
 
-                    <button type="button" onclick="openMatchByKey('${escapeHTML(m.dayKey)}','${escapeHTML(m.id)}')" class="w-full min-h-[38px] px-3.5 rounded-xl s-subtle s-ink hover:opacity-80 text-xs font-semibold transition-opacity">
-                        ${ctaText}
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openMatchByKey('${escapeHTML(m.dayKey)}','${escapeHTML(m.id)}')" class="flex-1 min-h-[38px] px-3.5 rounded-xl s-subtle s-ink hover:opacity-80 text-xs font-semibold transition-opacity">
+                            ${ctaText}
+                        </button>
+                        ${savedPill}
+                    </div>
                 </article>`;
         }
 
@@ -1527,7 +1741,9 @@
             }
 
             const filtered = pool.filter(m => {
-                if (activeCategory !== 'todas' && m.tier !== activeCategory) return false;
+                if (activeCategory === 'latam' && m.region !== 'latam') return false;
+                if (activeCategory === 'europa' && m.region !== 'europa') return false;
+                if ((activeCategory === 'tier1' || activeCategory === 'femenino' || activeCategory === 'tier2') && m.tier !== activeCategory) return false;
                 if (qLow) {
                     const hay = `${m.home} ${m.away} ${m.league}`.toLowerCase();
                     const tokens = qLow.split(/\s+vs\.?\s+|\s+-\s+|\s+/).filter(Boolean);
@@ -1565,19 +1781,43 @@
             }
 
             document.getElementById('boardSkeleton').classList.add('hidden');
-            const grid = document.getElementById('matchesGrid');
+            const container = document.getElementById('matchesContainer');
             const empty = document.getElementById('boardEmpty');
 
             if (filtered.length === 0) {
-                grid.classList.add('hidden');
+                container.classList.add('hidden');
                 empty.classList.remove('hidden');
                 document.getElementById('boardEmptyTitle').textContent = q ? `Sin partidos programados para "${q}"` : `Sin partidos curados (${selMeta.label})`;
                 return;
             }
 
             empty.classList.add('hidden');
-            grid.classList.remove('hidden');
-            grid.innerHTML = filtered.map(m => buildMatchCardHTML(m, qLow.length >= 2)).join('');
+            container.classList.remove('hidden');
+
+            // Agrupar ordenadamente por competición manteniendo prioridad En Vivo primero
+            const liveNow = filtered.filter(m => m.state === 'in');
+            const rest = filtered.filter(m => m.state !== 'in');
+            const groups = [];
+            if (liveNow.length) {
+                groups.push({ title: 'En Juego Ahora', count: liveNow.length, items: liveNow });
+            }
+            const byLeague = new Map();
+            rest.forEach(m => {
+                if (!byLeague.has(m.league)) byLeague.set(m.league, []);
+                byLeague.get(m.league).push(m);
+            });
+            byLeague.forEach((items, title) => groups.push({ title, count: items.length, items }));
+
+            container.innerHTML = groups.map(g => `
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between px-1">
+                        <h2 class="text-xs font-bold uppercase tracking-wider s-muted">${escapeHTML(g.title)}</h2>
+                        <span class="font-mono tabular text-[11px] s-muted">${g.count}</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                        ${g.items.map(m => buildMatchCardHTML(m, qLow.length >= 2)).join('')}
+                    </div>
+                </div>`).join('');
         }
 
         function renderLiveBoard() {
@@ -1609,7 +1849,7 @@
                 openMatchCenter({
                     id: slugId, slug: '',
                     league: tier === 'femenino' ? 'Cruce Directo · Femenino' : (tier === 'tier2' ? 'Cruce Directo · Tier 2' : 'Cruce Directo · Tier 1'),
-                    tier, home, away, homeLogo: '', awayLogo: '', homeScore: '', awayScore: '',
+                    tier, region: 'latam', home, away, homeLogo: '', awayLogo: '', homeScore: '', awayScore: '',
                     state: 'pre', live: false, clock: 'Previa', period: 0, minute: 0,
                     localTime: '', localDate: getDateMeta(0).shortDate, venue: '', isManual: true
                 });
@@ -1622,7 +1862,7 @@
         }
 
         // =========================================================================
-        // 6. CENTRO DE PARTIDO — CARGA CONCURRENTE (SUMMARY + STANDINGS + SCHEDULES)
+        // 7. MÁQUINA DE ESTADOS ESTRICTA PARA EL 2.º TIEMPO + RADAR 1T (15s)
         // =========================================================================
         function extractMinute(clockStr, period) {
             const m = String(clockStr || '').match(/(\d+)/);
@@ -1632,22 +1872,43 @@
             return 0;
         }
 
-        function isSecondHalfOrHT(m) {
-            if (!m || !m.live) return false;
-            return m.period >= 2 || m.minute >= 45 || /ht|half|descanso/i.test(String(m.clock || '')) || /halftime/i.test(String(m.statusDesc || ''));
+        // Evalúa estrictamente las 4 ventanas del partido:
+        // 'pre'            -> Antes de iniciar
+        // 'first_half'     -> 1.er tiempo en curso (aún no acaba el 1T)
+        // 'halftime_open'  -> Acaba de terminar el 1T (entretiempo o arranque inmediato del 2T <= min 50)
+        // 'closed_after_ht'-> Ya avanzó el 2.º tiempo o terminó el partido
+        function getSecondHalfWindowState(m) {
+            if (!m) return 'pre';
+            if (m.state === 'pre') return 'pre';
+            if (m.state === 'post') return 'closed_after_ht';
+
+            const clk = String(m.clock || '');
+            const desc = String(m.statusDesc || '');
+            const isHT = /\bht\b|halftime|half\s*time|descanso|entretiempo/i.test(`${clk} ${desc}`);
+            if (isHT) return 'halftime_open';
+
+            const min = Number(m.minute) || extractMinute(clk, m.period);
+            if (m.period <= 1 && min < 45) return 'first_half';
+
+            // Justo terminó el 1T o arrancó el 2T (min 45-50) o acabamos de detectar la transición desde 1T
+            if ((m.period >= 2 && min <= 50) || m.justFinishedFirstHalf) return 'halftime_open';
+
+            return 'closed_after_ht';
         }
 
         async function openMatchCenter(matchObj) {
             stopLivePolling();
             const lgMeta = CURATED_LEAGUES.find(l => l.slug === matchObj.slug) || {};
+            const initMin = extractMinute(matchObj.clock, matchObj.period);
             activeMatch = {
                 ...matchObj,
                 isCup: Boolean(matchObj.isCup || lgMeta.isCup),
                 isSecondDiv: Boolean(matchObj.isSecondDiv || lgMeta.isSecondDiv),
                 roundNote: matchObj.roundNote || '',
                 referee: matchObj.referee || '',
-                minute: extractMinute(matchObj.clock, matchObj.period),
-                wasFirstHalf: matchObj.live && !isSecondHalfOrHT(matchObj),
+                minute: initMin,
+                wasFirstHalf: matchObj.state === 'in' && (matchObj.period <= 1 && initMin < 45 && !/\bht\b|halftime|descanso/i.test(String(matchObj.clock || ''))),
+                justFinishedFirstHalf: false,
                 standingsTable: [],
                 standings: { home: null, away: null, totalTeams: 0, firstPts: 0, relCutoffPts: 0, instanceLabel: 'Temporada regular' },
                 form: { home: [], away: [] },
@@ -1666,7 +1927,10 @@
                 try { history.replaceState(null, '', `#match=${encodeURIComponent(activeMatch.slug)}:${encodeURIComponent(activeMatch.id)}`); } catch (_) {}
             }
 
-            activeAIPhase = isSecondHalfOrHT(activeMatch) ? '2t' : 'previa';
+            const winState = getSecondHalfWindowState(activeMatch);
+            const hasSaved2T = Boolean(readPersistentAI(activeMatch.id, '2t'));
+            activeAIPhase = (winState === 'halftime_open' || hasSaved2T) ? '2t' : 'previa';
+
             renderMatchHeader();
             renderStakesSection();
             renderFormSection();
@@ -1674,20 +1938,18 @@
             renderLineupsAndPlayers();
             renderLiveDataSection();
             calibrateModelFromESPN(false);
-            switchSubTab('resumen');
+            switchSubTab('ia');
             switchMainView('match');
             updateAIPhaseUI();
 
             if (activeMatch.slug && !activeMatch.isManual) {
                 const snapshotId = activeMatch.id;
-                // Carga concurrente: Summary + Standings oficial
                 await Promise.allSettled([
                     syncMatchSummary(false, true),
                     fetchLeagueStandings(activeMatch.slug)
                 ]);
                 if (!activeMatch || activeMatch.id !== snapshotId) return;
 
-                // Ya tenemos homeId y awayId confirmados -> cargar schedules de ambos equipos para 5-match form garantizado + H2H cruce
                 await loadGuaranteedSchedules(snapshotId);
                 if (!activeMatch || activeMatch.id !== snapshotId) return;
 
@@ -1697,31 +1959,52 @@
                 renderH2HSection();
                 calibrateModelFromESPN(false);
 
-                // Telemetría de últimos 2 partidos para Córners, Tiros, Tarjetas y XI Probable
                 loadRecentTelemetryInBackground(snapshotId);
+
+                // Auto-cargar o auto-generar la previa si aún no existe
+                if (!readPersistentAI(activeMatch.id, 'previa') && activeAIPhase === 'previa') {
+                    requestAIAnalysis('previa', false);
+                }
 
                 if (activeMatch.live) {
                     startLivePolling();
-                    checkSecondHalfAutoTrigger();
+                    evaluateSecondHalfStrictRule();
                 } else {
                     updateCalm2TNotice();
                 }
             } else {
                 updateCalm2TNotice();
+                if (!readPersistentAI(activeMatch.id, 'previa')) {
+                    requestAIAnalysis('previa', false);
+                }
             }
+        }
+
+        // Radar adaptativo: 15s cuando el 1T está por acabar (min >= 38), 25s el resto del partido
+        function getDesiredPollIntervalMs() {
+            if (!activeMatch || !activeMatch.live) return 25000;
+            const win = getSecondHalfWindowState(activeMatch);
+            if (win === 'first_half' && (activeMatch.minute || 0) >= 38) return 15000;
+            return 25000;
         }
 
         function startLivePolling() {
             stopLivePolling();
             if (!activeMatch || !activeMatch.live || !activeMatch.slug) return;
+            currentPollMs = getDesiredPollIntervalMs();
             document.getElementById('mcLiveAutoPill').classList.remove('hidden');
             liveTimer = setInterval(() => {
                 if (currentMainView === 'match' && activeMatch && activeMatch.live) {
+                    const desired = getDesiredPollIntervalMs();
+                    if (desired !== currentPollMs) {
+                        startLivePolling();
+                        return;
+                    }
                     syncMatchSummary(false, false);
                 } else {
                     stopLivePolling();
                 }
-            }, 25000);
+            }, currentPollMs);
         }
 
         function stopLivePolling() {
@@ -1732,17 +2015,18 @@
 
         function switchSubTab(tab) {
             activeSubTab = tab;
-            ['resumen', 'probs', 'lineups', 'live'].forEach(t => {
+            ['ia', 'contexto', 'probs', 'lineups', 'live'].forEach(t => {
                 document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`stab-${t}`);
+                const baseCol = t === 'live' ? ' col-span-2 sm:col-span-1' : '';
                 btn.className = t === tab
-                    ? 'stab-btn min-h-[40px] px-3 rounded-xl text-xs font-semibold s-btn-primary transition-all'
-                    : 'stab-btn min-h-[40px] px-3 rounded-xl text-xs font-semibold s-subtle s-sec hover:opacity-80 transition-all';
+                    ? `stab-btn min-h-[40px] px-3 rounded-xl text-xs font-semibold s-btn-primary transition-all${baseCol}`
+                    : `stab-btn min-h-[40px] px-3 rounded-xl text-xs font-semibold s-subtle s-sec hover:opacity-80 transition-all${baseCol}`;
             });
         }
 
         // =========================================================================
-        // 7. PARSERS DE TABLA, CONTEXTO COMPETITIVO, RACHA 5 PJ Y H2H
+        // 8. PARSERS DE TABLA, CONTEXTO COMPETITIVO, RACHA 5 PJ Y H2H
         // =========================================================================
         function extractStandingsEntries(rawData) {
             const entries = [];
@@ -1785,12 +2069,8 @@
                     else if (Array.isArray(c.children)) c.children.forEach(pushFromGroup);
                 });
             }
-            if (!entries.length && Array.isArray(rawData.groups)) {
-                rawData.groups.forEach(pushFromGroup);
-            }
-            if (!entries.length && Array.isArray(rawData.standings?.entries)) {
-                pushFromGroup(rawData);
-            }
+            if (!entries.length && Array.isArray(rawData.groups)) rawData.groups.forEach(pushFromGroup);
+            if (!entries.length && Array.isArray(rawData.standings?.entries)) pushFromGroup(rawData);
             return entries;
         }
 
@@ -1838,27 +2118,20 @@
             if (!teamRow) {
                 return { label: match.isCup ? 'Fase eliminatoria / Copa' : 'Contexto general', level: 'mid', tone: 'neutral' };
             }
-
-            if (match.isSecondDiv) {
-                if (teamRow.rank <= 6 || /promot|ascenso|play-off/.test(note)) {
-                    return { label: 'Zona de ascenso / Play-off', level: 'promotion', tone: 'emerald' };
-                }
+            if (match.isSecondDiv && (teamRow.rank <= 6 || /promot|ascenso|play-off/.test(note))) {
+                return { label: 'Zona de ascenso / Play-off', level: 'promotion', tone: 'emerald' };
             }
-
             if (teamRow.rank <= 2 || (firstPts > 0 && (firstPts - teamRow.pts) <= 4 && teamRow.rank <= 5)) {
                 return { label: 'Liderato / Pelea por el título', level: 'title', tone: 'emerald' };
             }
-
             const isBottomZone = totalTeams >= 10 && teamRow.rank >= (totalTeams - 3);
             const nearRel = relCutoffPts > 0 && (teamRow.pts - relCutoffPts) <= 3 && teamRow.rank >= Math.floor(totalTeams * 0.65);
             if (/relegat|descenso/.test(note) || isBottomZone || nearRel) {
                 return { label: 'Pelea por el descenso', level: 'relegation', tone: 'gold' };
             }
-
             if (/champions|europa|conference|libertadores|sudamericana|qualif|playoff|knockout/.test(note) || (totalTeams >= 10 && teamRow.rank <= 6)) {
                 return { label: 'Zona copas internacionales', level: 'continental', tone: 'blue' };
             }
-
             return { label: 'Zona media', level: 'mid', tone: 'neutral' };
         }
 
@@ -1875,8 +2148,6 @@
 
             const hRow = matchRow(activeMatch.homeId, activeMatch.home);
             const aRow = matchRow(activeMatch.awayId, activeMatch.away);
-
-            // Filtrar grupo relevante si existen múltiples grupos (ej. Libertadores)
             const refGroup = hRow?.groupName || aRow?.groupName || '';
             const tableSlice = refGroup ? entries.filter(e => e.groupName === refGroup) : entries;
             tableSlice.sort((x, y) => x.rank - y.rank);
@@ -1885,8 +2156,8 @@
             const firstPts = tableSlice[0]?.pts || 0;
             const relIdx = Math.max(0, totalTeams - 3);
             const relCutoffPts = tableSlice[relIdx]?.pts || 0;
-
             const instanceLabel = detectTournamentInstance(activeMatch);
+
             activeMatch.standingsTable = tableSlice;
             activeMatch.standings = {
                 home: hRow ? { ...hRow, stake: classifyTeamStake(hRow, totalTeams, firstPts, relCutoffPts, activeMatch) } : null,
@@ -1895,8 +2166,7 @@
             };
         }
 
-        // Extraer últimos 5 resultados completados desde el calendario oficial del equipo
-        async function fetchTeamLast5(slug, teamId, teamName) {
+        async function fetchTeamLast5(slug, teamId) {
             if (!teamId) return [];
             const parseScheduleEvents = (data) => {
                 const rawEvents = data?.events || [];
@@ -1905,8 +2175,7 @@
                     const comp = ev.competitions?.[0];
                     if (!comp || !Array.isArray(comp.competitors)) return;
                     const st = comp.status?.type;
-                    const isDone = Boolean(st?.completed) || st?.state === 'post';
-                    if (!isDone) return;
+                    if (!st?.completed && st?.state !== 'post') return;
 
                     const me = comp.competitors.find(c => String(c.team?.id) === String(teamId));
                     const opp = comp.competitors.find(c => String(c.team?.id) !== String(teamId));
@@ -1937,8 +2206,6 @@
                         leagueName: ev.league?.shortName || ev.league?.name || ''
                     });
                 });
-
-                // Ordenar por fecha descendente y tomar los 5 más recientes (excluyendo el partido actual)
                 completed.sort((a, b) => b.dateTs - a.dateTs);
                 return completed.filter(e => e.eventId !== String(activeMatch?.id || ''));
             };
@@ -1950,7 +2217,6 @@
                     list = parseScheduleEvents(d1);
                 } catch (_) {}
             }
-
             if (list.length < 5) {
                 try {
                     const d2 = await fetchJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/${teamId}/schedule`, {}, 8500);
@@ -1960,33 +2226,27 @@
                     list.sort((a, b) => b.dateTs - a.dateTs);
                 } catch (_) {}
             }
-
             return list;
         }
 
         async function loadGuaranteedSchedules(snapshotId) {
             if (!activeMatch || activeMatch.id !== snapshotId) return;
             const [homeAll, awayAll] = await Promise.all([
-                fetchTeamLast5(activeMatch.slug, activeMatch.homeId, activeMatch.home),
-                fetchTeamLast5(activeMatch.slug, activeMatch.awayId, activeMatch.away)
+                fetchTeamLast5(activeMatch.slug, activeMatch.homeId),
+                fetchTeamLast5(activeMatch.slug, activeMatch.awayId)
             ]);
             if (!activeMatch || activeMatch.id !== snapshotId) return;
 
             if (homeAll.length) activeMatch.form.home = homeAll.slice(0, 5);
             if (awayAll.length) activeMatch.form.away = awayAll.slice(0, 5);
 
-            // Fallback a competitor.form (letras W/D/L) solo si schedule no devolvió partidos
             const buildFallbackFromStr = (str) => String(str || '').trim().split('').slice(-5).reverse().map(ch => {
                 const u = ch.toUpperCase();
-                return {
-                    eventId: '', outcome: u === 'W' ? 'V' : (u === 'L' ? 'D' : 'E'),
-                    scoreForMe: '', matchScore: '', gf: null, ga: null, opponent: '', dateLabel: ''
-                };
+                return { eventId: '', outcome: u === 'W' ? 'V' : (u === 'L' ? 'D' : 'E'), scoreForMe: '', matchScore: '', gf: null, ga: null, opponent: '', dateLabel: '' };
             });
             if (!activeMatch.form.home.length && activeMatch.homeFormStr) activeMatch.form.home = buildFallbackFromStr(activeMatch.homeFormStr);
             if (!activeMatch.form.away.length && activeMatch.awayFormStr) activeMatch.form.away = buildFallbackFromStr(activeMatch.awayFormStr);
 
-            // Cruzar schedules para complementar H2H si summary.headToHeadGames vino incompleto
             if (activeMatch.awayId && homeAll.length) {
                 const existingIds = new Set(activeMatch.h2h.map(x => x.eventId).filter(Boolean));
                 homeAll.filter(e => e.opponentId === String(activeMatch.awayId)).forEach(ev => {
@@ -2004,7 +2264,7 @@
             }
         }
 
-        function parseH2HFromSummary(sum, homeId, awayId) {
+        function parseH2HFromSummary(sum, homeId) {
             const list = [];
             const seen = new Set();
             (sum.headToHeadGames || []).forEach(g => {
@@ -2065,8 +2325,6 @@
                         side,
                         teamName,
                         starter: Boolean(p.starter),
-                        subbedIn: Boolean(p.subbedIn),
-                        subbedOut: Boolean(p.subbedOut),
                         shots: sv(['totalShots', 'SH']),
                         sot: sv(['shotsOnTarget', 'ST']),
                         fouls: sv(['foulsCommitted', 'FC']),
@@ -2108,7 +2366,7 @@
                 const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${activeMatch.slug}/summary?event=${encodeURIComponent(activeMatch.id)}`;
                 const sum = await fetchJSON(url, {}, 9500);
 
-                const prevWasFirstHalf = activeMatch.wasFirstHalf;
+                const prevWindow = getSecondHalfWindowState(activeMatch);
                 const comp = sum.header?.competitions?.[0];
                 if (comp) {
                     const st = comp.status?.type?.state || activeMatch.state;
@@ -2145,21 +2403,14 @@
                     activeMatch.referee = sum.gameInfo.officials[0].displayName;
                 }
 
-                // Fallback de standings desde summary si todavía no llegó el endpoint v2
                 if (!activeMatch.standingsTable.length && sum.standings) {
                     const fallbackEntries = extractStandingsEntries(sum.standings);
                     if (fallbackEntries.length) applyStandingsToActiveMatch(fallbackEntries);
                 }
 
-                // H2H desde summary
-                const parsedH2H = parseH2HFromSummary(sum, activeMatch.homeId, activeMatch.awayId);
+                const parsedH2H = parseH2HFromSummary(sum, activeMatch.homeId);
                 if (parsedH2H.length) activeMatch.h2h = parsedH2H;
 
-                if (Array.isArray(sum.pickcenter) && sum.pickcenter[0]) {
-                    activeMatch.pickcenter = sum.pickcenter[0];
-                }
-
-                // Estadísticas en vivo / finales
                 const teams = sum.boxscore?.teams || [];
                 if (teams.length === 2) {
                     const hT = teams.find(t => t.homeAway === 'home') || teams[0];
@@ -2182,7 +2433,6 @@
                     };
                 }
 
-                // Cronología
                 activeMatch.events = (sum.keyEvents || []).map(ke => ({
                     clock: ke.clock?.displayValue || '',
                     type: ke.type?.text || ke.type?.type || 'Evento',
@@ -2190,19 +2440,26 @@
                     team: ke.team?.displayName || ''
                 }));
 
-                // Alineaciones oficiales
                 const parsedRosters = parseRostersArray(sum.rosters, activeMatch.homeId, activeMatch.awayId, activeMatch.home, activeMatch.away);
                 if (parsedRosters.home || parsedRosters.away) {
                     activeMatch.officialRosters = { home: parsedRosters.home, away: parsedRosters.away };
                     activeMatch.players = parsedRosters.players;
                 }
 
-                // Actualizar tracking de 1T -> HT/2T
-                const nowSecondOrHT = isSecondHalfOrHT(activeMatch);
-                if (activeMatch.live && !nowSecondOrHT) activeMatch.wasFirstHalf = true;
+                // Detección exacta del cierre del 1.er tiempo
+                const newWindow = getSecondHalfWindowState(activeMatch);
+                if (newWindow === 'first_half') {
+                    activeMatch.wasFirstHalf = true;
+                } else if (!isInitial && (prevWindow === 'first_half' || activeMatch.wasFirstHalf) && newWindow !== 'first_half') {
+                    activeMatch.justFinishedFirstHalf = true;
+                    activeMatch.wasFirstHalf = false;
+                }
 
                 const syncTxt = document.getElementById('mcSyncClockTxt');
-                if (syncTxt) syncTxt.textContent = `25s · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+                if (syncTxt) {
+                    const secLabel = Math.round(getDesiredPollIntervalMs() / 1000) + 's';
+                    syncTxt.textContent = `${secLabel} · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+                }
 
                 renderMatchHeader();
                 renderStakesSection();
@@ -2212,9 +2469,8 @@
                 calibrateModelFromESPN(false);
                 updateCalm2TNotice();
 
-                // Transición detectada en vivo de 1T -> HT/2T
-                if (!isInitial && prevWasFirstHalf && nowSecondOrHT) {
-                    checkSecondHalfAutoTrigger();
+                if (!isInitial) {
+                    evaluateSecondHalfStrictRule();
                 }
 
                 if (activeMatch.live && !liveTimer) startLivePolling();
@@ -2227,7 +2483,6 @@
             }
         }
 
-        // Telemetría de los últimos 2 partidos jugados por cada equipo (Córners, Tiros, Faltas, Amarillas y XI Probable)
         async function loadRecentTelemetryInBackground(snapshotId) {
             if (!activeMatch || activeMatch.id !== snapshotId) return;
             const homeEvs = (activeMatch.form.home || []).filter(e => e.eventId).slice(0, 2);
@@ -2327,7 +2582,7 @@
         }
 
         // =========================================================================
-        // 8. RENDERIZADO: CABECERA, TABLA + CONTEXTO, RACHA 5 Y H2H
+        // 9. RENDERIZADO: CABECERA, CONTEXTO COMPETITIVO, RACHA 5 Y H2H
         // =========================================================================
         function resultChipClass(outcome) {
             if (outcome === 'V') return 's-chip-emerald';
@@ -2337,7 +2592,6 @@
 
         function renderCompactFormChips(list) {
             if (!list || !list.length) return '';
-            // Más reciente a la derecha
             return [...list].reverse().map(ev => {
                 const txt = ev.scoreForMe ? `${ev.outcome} ${ev.scoreForMe}` : ev.outcome;
                 const tip = ev.opponent ? `${ev.outcome} ${ev.scoreForMe} vs ${ev.opponent}${ev.dateLabel ? ' · ' + ev.dateLabel : ''}` : txt;
@@ -2376,9 +2630,10 @@
             const clockEl = document.getElementById('mcClock');
 
             if (activeMatch.state === 'in') {
-                const isHT = /ht|half|descanso/i.test(activeMatch.clock) || /halftime/i.test(activeMatch.statusDesc || '');
+                const win = getSecondHalfWindowState(activeMatch);
+                const isHT = /\bht\b|halftime|descanso|entretiempo/i.test(`${activeMatch.clock} ${activeMatch.statusDesc || ''}`);
                 stBadge.className = 'px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold s-chip-emerald mb-1';
-                stBadge.textContent = isHT ? 'DESCANSO' : (activeMatch.period >= 2 ? 'EN VIVO · 2T' : 'EN VIVO · 1T');
+                stBadge.textContent = isHT ? 'DESCANSO · 1T FIN' : (win === 'first_half' ? 'EN VIVO · 1T' : 'EN VIVO · 2T');
                 scoreEl.textContent = `${activeMatch.homeScore || 0} - ${activeMatch.awayScore || 0}`;
                 clockEl.textContent = activeMatch.clock || '';
             } else if (activeMatch.state === 'post') {
@@ -2471,7 +2726,6 @@
                     </div>`;
             };
 
-            // Mini-tabla contextual (líder + ambos equipos + vecinos inmediatos)
             let miniTableHTML = '';
             const fullTable = activeMatch.standingsTable || [];
             if (fullTable.length >= 3) {
@@ -2537,7 +2791,6 @@
             }
 
             const renderRow = (teamName, logo, list) => {
-                // Mostrar de izquierda (más antiguo de los 5) a derecha (más reciente)
                 const ordered = [...list].reverse();
                 const chips = ordered.map(ev => {
                     const label = ev.scoreForMe ? `${ev.outcome} ${ev.scoreForMe}` : ev.outcome;
@@ -2597,7 +2850,7 @@
         }
 
         // =========================================================================
-        // 9. AVISO SERENO DE 2.º TIEMPO + AUTO-ANÁLISIS Y PROXY IA
+        // 10. REGLA ESTRICTA DEL 2.º TIEMPO + PROXY IA
         // =========================================================================
         function updateCalm2TNotice() {
             const box = document.getElementById('calm2TNotice');
@@ -2606,8 +2859,9 @@
             const btn = document.getElementById('calm2TActionBtn');
             if (!activeMatch) return;
 
-            const isHT2T = isSecondHalfOrHT(activeMatch);
-            const showForTab = activeAIPhase === '2t' || isHT2T;
+            const win = getSecondHalfWindowState(activeMatch);
+            const saved2T = readPersistentAI(activeMatch.id, '2t');
+            const showForTab = activeAIPhase === '2t' || win === 'halftime_open';
 
             if (!showForTab) {
                 box.classList.add('hidden');
@@ -2617,31 +2871,40 @@
             box.classList.remove('hidden');
             btn.classList.add('hidden');
 
-            if (activeMatch.state === 'pre') {
+            if (saved2T) {
+                box.className = 'rounded-xl s-chip-emerald px-4 py-3.5 flex items-start gap-3';
+                title.textContent = 'Pronóstico de 2.º tiempo sellado al cierre del 1T';
+                text.textContent = 'Generado con la telemetría oficial de la primera parte y conservado sin cambios posteriores.';
+                if (activeAIPhase !== '2t') btn.classList.remove('hidden');
+                return;
+            }
+
+            if (win === 'pre') {
                 box.className = 'rounded-xl s-subtle px-4 py-3.5 flex items-start gap-3';
                 title.textContent = 'Partido aún no iniciado';
-                text.textContent = 'El partido aún no inicia. Al terminar la primera parte se habilitará y ejecutará automáticamente el análisis del 2.º tiempo.';
-            } else if (activeMatch.state === 'in' && !isHT2T) {
+                text.textContent = 'El pronóstico del 2.º tiempo se generará automáticamente apenas finalice la primera parte, ni antes ni después.';
+            } else if (win === 'first_half') {
                 box.className = 'rounded-xl s-subtle px-4 py-3.5 flex items-start gap-3';
                 title.textContent = `1.er tiempo en curso (${activeMatch.clock || (activeMatch.minute + "'")})`;
-                text.textContent = `1.er tiempo en curso (min ${activeMatch.minute || 1}'). Aún no termina la primera parte; al llegar al descanso se activará automáticamente el ajuste del 2.º tiempo.`;
-            } else if (activeMatch.state === 'in' && isHT2T) {
+                text.textContent = 'Aún no termina la primera parte. En cuanto acabe el 1.er tiempo se disparará automáticamente el pronóstico del 2.º tiempo.';
+            } else if (win === 'halftime_open') {
                 box.className = 'rounded-xl s-chip-emerald px-4 py-3.5 flex items-start gap-3';
-                title.textContent = 'Entretiempo / 2.º tiempo activo';
-                text.textContent = 'Análisis recalculado con la telemetría oficial del 1.er tiempo.';
-                if (activeAIPhase !== '2t') {
-                    btn.classList.remove('hidden');
-                }
+                title.textContent = '1.er tiempo finalizado · Ventana activa de 2.º tiempo';
+                text.textContent = 'Recalculando el escenario del 2.º tiempo con las estadísticas oficiales del 1T.';
             } else {
                 box.className = 'rounded-xl s-subtle px-4 py-3.5 flex items-start gap-3';
-                title.textContent = 'Partido finalizado';
-                text.textContent = 'El encuentro ya concluyó. Puedes consultar el análisis guardado o auditar el resultado en la pestaña Revisión.';
+                title.textContent = 'Ventana de 2.º tiempo cerrada';
+                text.textContent = 'El pronóstico de 2.º tiempo solo se genera al cierre exacto del 1.er tiempo para garantizar validez estadística.';
             }
         }
 
-        function checkSecondHalfAutoTrigger() {
-            if (!activeMatch || !isSecondHalfOrHT(activeMatch)) return;
+        function evaluateSecondHalfStrictRule() {
+            if (!activeMatch) return;
             updateCalm2TNotice();
+            const win = getSecondHalfWindowState(activeMatch);
+            if (win !== 'halftime_open') return;
+            if (readPersistentAI(activeMatch.id, '2t')) return;
+
             try {
                 const triggered = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.AUTO2T) || '{}');
                 if (!triggered[activeMatch.id]) {
@@ -2672,14 +2935,15 @@
             if (!activeMatch) return;
             updateCalm2TNotice();
 
-            const cached = aiCacheInSession[`${activeMatch.id}_${activeAIPhase}`];
+            const saved = readPersistentAI(activeMatch.id, activeAIPhase);
             document.getElementById('aiLoadingSkeleton').classList.add('hidden');
             document.getElementById('aiErrorBox').classList.add('hidden');
 
-            const blocked2T = activeAIPhase === '2t' && (activeMatch.state === 'pre' || (activeMatch.state === 'in' && !isSecondHalfOrHT(activeMatch)));
+            const win = getSecondHalfWindowState(activeMatch);
+            const blocked2T = activeAIPhase === '2t' && win !== 'halftime_open' && !saved;
 
-            if (cached) {
-                renderAIResponse(cached);
+            if (saved) {
+                renderAIResponse(saved);
             } else if (blocked2T) {
                 document.getElementById('aiResultContainer').classList.add('hidden');
                 document.getElementById('aiOriginBadge').classList.add('hidden');
@@ -2696,7 +2960,6 @@
             }
         }
 
-        // Construye un payload compacto de alta señal (< 2,200 chars en stats)
         function buildCompactAIStats() {
             const sh = activeMatch.standings?.home;
             const sa = activeMatch.standings?.away;
@@ -2708,7 +2971,7 @@
 
             const fmtForm = list => (list || []).slice(0, 5).map(e => `${e.outcome} ${e.scoreForMe || ''} vs ${(e.opponent || '').slice(0, 12)}`.trim());
 
-            const statsObj = {
+            return {
                 tablaYContexto: {
                     instancia: activeMatch.standings?.instanceLabel || detectTournamentInstance(activeMatch),
                     local: sh ? { pos: sh.rank, pts: sh.pts, pj: sh.gp, dg: sh.dg, objetivo: sh.stake?.label || '' } : null,
@@ -2747,7 +3010,6 @@
                     tarjetasV: ra?.yellows != null ? Number(ra.yellows.toFixed(1)) : null
                 }
             };
-            return statsObj;
         }
 
         async function requestAIAnalysis(phase = 'previa', forceRefresh = false) {
@@ -2755,9 +3017,17 @@
             activeAIPhase = phase === '2t' ? '2t' : 'previa';
             updateAIPhaseUI();
 
-            // No ejecutar 2T si el partido aún no llega al descanso
-            if (activeAIPhase === '2t' && (activeMatch.state === 'pre' || (activeMatch.state === 'in' && !isSecondHalfOrHT(activeMatch)))) {
-                return;
+            // Cumplir regla estricta de ventana para 2.º tiempo
+            if (activeAIPhase === '2t') {
+                const win = getSecondHalfWindowState(activeMatch);
+                const existing2T = readPersistentAI(activeMatch.id, '2t');
+                if (existing2T && !forceRefresh) {
+                    renderAIResponse(existing2T);
+                    return;
+                }
+                if (win !== 'halftime_open') {
+                    return;
+                }
             }
 
             document.getElementById('aiIdleBox').classList.add('hidden');
@@ -2796,8 +3066,9 @@
                     throw new Error(json?.error || 'Respuesta incompleta');
                 }
 
-                aiCacheInSession[`${activeMatch.id}_${activeAIPhase}`] = json;
+                writePersistentAI(activeMatch.id, activeAIPhase, json);
                 renderAIResponse(json);
+                updateCalm2TNotice();
 
                 if (activeMatch.slug && !activeMatch.isManual) {
                     registerAnalysisInRevision(activeMatch, json.data);
@@ -2825,7 +3096,9 @@
                 ? 'px-2.5 py-1 rounded-full font-mono text-[10px] font-semibold s-subtle s-muted'
                 : 'px-2.5 py-1 rounded-full font-mono text-[10px] font-semibold s-chip-emerald';
             originBadge.classList.remove('hidden');
-            document.getElementById('btnRecalcAI').classList.remove('hidden');
+
+            // El pronóstico de 2T queda sellado al cierre del 1T; solo se permite recalcular en Previa
+            document.getElementById('btnRecalcAI').classList.toggle('hidden', activeAIPhase === '2t');
 
             const prob = clamp(Number(a.probabilidadEstimada) || 60, 1, 99);
             const circ = 232.5;
@@ -2857,11 +3130,11 @@
                 : '<span class="text-[11px] s-muted">Generado con telemetría oficial y modelo cuantitativo.</span>';
 
             const genDate = d.generatedAt ? new Date(d.generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-            document.getElementById('resMetaTimestamp').textContent = genDate ? `Actualizado ${genDate}` : '';
+            document.getElementById('resMetaTimestamp').textContent = genDate ? `Guardado ${genDate}` : '';
         }
 
         // =========================================================================
-        // 10. MODELO CUANTITATIVO POISSON (BARRAS MINIMALISTAS SIN ETIQUETAS RECARGADAS)
+        // 11. MODELO CUANTITATIVO POISSON (BARRAS MINIMALISTAS APPLE)
         // =========================================================================
         function poissonPMF(k, lam) {
             if (lam <= 0) return k === 0 ? 1 : 0;
@@ -2882,7 +3155,6 @@
             return clamp(1 - cdf, 0, 1);
         }
 
-        // Barra minimalista limpia: solo etiqueta editorial + porcentaje tabular + barra fina
         function renderCleanProbBarHTML(label, prob, colorVar = 'var(--accent-emerald)') {
             const pct = (prob * 100).toFixed(1);
             return `
@@ -2907,7 +3179,6 @@
             let hXG = lgAvgG * 1.09;
             let aXG = lgAvgG * 0.91;
 
-            // 1. Tabla de posiciones (Standings + DG)
             const sh = activeMatch.standings?.home;
             const sa = activeMatch.standings?.away;
             if (sh && sa && sh.gp >= 3 && sa.gp >= 3) {
@@ -2920,7 +3191,6 @@
                 sources.push('Tabla');
             }
 
-            // 2. Multiplicador de contexto competitivo (título/ascenso impulsa xG; descenso/copa sube tarjetas)
             let cardStakeMult = 1.0;
             const hStake = sh?.stake?.level;
             const aStake = sa?.stake?.level;
@@ -2931,7 +3201,6 @@
                 sources.push('Contexto');
             }
 
-            // 3. Racha reciente de últimos 5 resultados
             const fh = (activeMatch.form?.home || []).filter(e => Number.isFinite(e.gf) && Number.isFinite(e.ga));
             const fa = (activeMatch.form?.away || []).filter(e => Number.isFinite(e.gf) && Number.isFinite(e.ga));
             if (fh.length >= 2 && fa.length >= 2) {
@@ -2947,7 +3216,6 @@
                 sources.push('Racha 5');
             }
 
-            // 4. Historial Directo H2H
             const h2hGoals = (activeMatch.h2h || []).map(x => x.totalGoals).filter(Number.isFinite);
             if (h2hGoals.length >= 2) {
                 const avgH2H = h2hGoals.reduce((a, b) => a + b, 0) / h2hGoals.length;
@@ -2959,7 +3227,6 @@
                 sources.push('H2H');
             }
 
-            // 5. Telemetría reciente (Córners, Tiros a Puerta, Tarjetas)
             const rh = activeMatch.recentMetrics?.home;
             const ra = activeMatch.recentMetrics?.away;
             let hCor = clamp(4.1 + hXG * 0.85, 2.4, 8.6);
@@ -3142,7 +3409,7 @@
         }
 
         // =========================================================================
-        // 11. CANCHA TÁCTICA 11 VS 11 Y RENDIMIENTO DE JUGADORES
+        // 12. CANCHA TÁCTICA 11 VS 11 Y RENDIMIENTO DE JUGADORES
         // =========================================================================
         function splitIntoTacticalLines(starters, formationStr) {
             if (!Array.isArray(starters) || !starters.length) return [];
@@ -3181,8 +3448,8 @@
             }
             const lines = splitIntoTacticalLines(roster.starters, roster.formation);
             const shirtCls = isHome
-                ? 'bg-slate-900 text-white border-white/85'
-                : 'bg-white text-slate-900 border-emerald-400';
+                ? 'bg-neutral-900 text-white border-white/85'
+                : 'bg-white text-neutral-900 border-emerald-400';
 
             return lines.map(line => `
                 <div class="flex items-center justify-around gap-1 px-1">
@@ -3294,7 +3561,7 @@
         }
 
         // =========================================================================
-        // 12. PESTAÑA EN VIVO Y DATOS (BARRAS COMPARATIVAS + CRONOLOGÍA)
+        // 13. PESTAÑA EN VIVO Y DATOS (BARRAS COMPARATIVAS + CRONOLOGÍA)
         // =========================================================================
         function renderLiveDataSection() {
             if (!activeMatch) return;
@@ -3396,7 +3663,7 @@
             const shareUrl = activeMatch.slug && !activeMatch.isManual
                 ? `https://futbolanaliza.studio/#match=${encodeURIComponent(activeMatch.slug)}:${encodeURIComponent(activeMatch.id)}`
                 : 'https://futbolanaliza.studio/';
-            const cachedAI = aiCacheInSession[`${activeMatch.id}_${activeAIPhase}`];
+            const cachedAI = readPersistentAI(activeMatch.id, activeAIPhase);
             const aiLine = cachedAI?.data?.analysis?.escenarioPrincipal
                 ? `\nEscenario IA (${cachedAI.data.analysis.probabilidadEstimada}%): ${cachedAI.data.analysis.escenarioPrincipal}`
                 : '';
@@ -3409,7 +3676,7 @@
         }
 
         // =========================================================================
-        // 13. REVISIÓN Y VERIFICACIÓN DE RESULTADOS CONTRA ESPN
+        // 14. REVISIÓN Y VERIFICACIÓN DE RESULTADOS CONTRA ESPN
         // =========================================================================
         function loadRevisionList() {
             try {
@@ -3607,12 +3874,14 @@
         }
 
         // =========================================================================
-        // 14. INICIALIZACIÓN
+        // 15. INICIALIZACIÓN
         // =========================================================================
         window.addEventListener('hashchange', handleDeepLinkHash);
 
         window.addEventListener('DOMContentLoaded', async () => {
             try { applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'light'); } catch (_) { applyTheme('light'); }
+            runLiquidVeilIntro();
+
             document.getElementById('navRevisionCount').textContent = String(loadRevisionList().length);
             renderDateTabs();
 
